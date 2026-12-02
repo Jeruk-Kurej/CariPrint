@@ -53,3 +53,22 @@ test('price must be a whole number of rupiah', function () {
         ])
         ->assertHasTableActionErrors(['price']);
 });
+
+test('admin saves a note and a starting price on a price', function () {
+    $shop = Shop::factory()->create();
+
+    Livewire::test(PriceListsRelationManager::class, ['ownerRecord' => $shop, 'pageClass' => EditShop::class])
+        ->callTableAction('create', data: [
+            'service' => 'spiral_binding',
+            'price' => 10000,
+            'unit' => 'item',
+            'source' => 'verified',
+            'is_starting_price' => true,
+            'note' => 'Harga jilid tipis.',
+        ])
+        ->assertHasNoTableActionErrors();
+
+    expect($shop->priceLists()->sole())
+        ->note->toBe('Harga jilid tipis.')
+        ->is_starting_price->toBeTrue();
+});

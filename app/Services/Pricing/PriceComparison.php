@@ -48,10 +48,16 @@ class PriceComparison
         foreach ($shops as $column => $shop) {
             foreach ($shop->priceLists as $price) {
                 $key = $this->key($price);
-                $rows[$key] ??= ['price' => $price, 'prices' => array_fill(0, $shops->count(), null)];
+                $rows[$key] ??= ['price' => $price, 'prices' => array_fill(0, $shops->count(), null), 'marks' => array_fill(0, $shops->count(), null)];
 
                 $current = $rows[$key]['prices'][$column];
-                $rows[$key]['prices'][$column] = $current === null ? $price->price : min($current, $price->price);
+
+                if ($current === null || $price->price < $current) {
+                    $rows[$key]['prices'][$column] = $price->price;
+                    $rows[$key]['marks'][$column] = $price->note === null && ! $price->is_starting_price
+                        ? null
+                        : ['note' => $price->note, 'startsFrom' => $price->is_starting_price];
+                }
             }
         }
 
@@ -71,18 +77,22 @@ class PriceComparison
                 'colorMode' => $row['price']->color_mode?->value,
                 'unit' => $row['price']->unit->value,
                 'prices' => $row['prices'],
-                'cheapest' => $this->cheapestColumns($row['prices']),
+                'marks' => $row['marks'],
+                'cheapest' => $this->cheapestColumns($row['prices'], $row['marks']),
             ], $rows),
         ];
     }
 
     /**
+     * A "starts from" price is only a lower bound, so it can neither be the cheapest nor hide a real price.
+     *
      * @param  array<int, int|null>  $prices
+     * @param  array<int, array{note: string|null, startsFrom: bool}|null>  $marks
      * @return list<int>
      */
-    private function cheapestColumns(array $prices): array
+    private function cheapestColumns(array $prices, array $marks): array
     {
-        $available = array_filter($prices, fn (?int $price) => $price !== null);
+        $available = array_filter($prices, fn (?int $price, int $column) => $price !== null && ! ($marks[$column]['startsFrom'] ?? false), ARRAY_FILTER_USE_BOTH);
 
         if (count($available) < 2) {
             return [];

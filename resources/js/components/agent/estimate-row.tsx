@@ -14,6 +14,7 @@ export type Estimate = {
     todayHours: string;
     distanceKm: number | null;
     total: number | null;
+    isMinimum: boolean;
     missing: string[];
     cheapest: boolean;
     whatsapp: string | null;
@@ -79,6 +80,11 @@ export function EstimateRow({ shop }: { shop: Estimate }) {
                     <span
                         className={`rounded-sm px-1.5 font-display text-lg font-bold tabular-nums ${shop.cheapest ? 'bg-highlight text-highlight-foreground' : ''}`}
                     >
+                        {shop.isMinimum && (
+                            <span className="mr-1 text-xs font-normal text-muted-foreground">
+                                mulai
+                            </span>
+                        )}
                         {formatRupiah(shop.total)}
                     </span>
                 )}

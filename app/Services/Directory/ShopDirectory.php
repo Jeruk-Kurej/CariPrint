@@ -100,6 +100,8 @@ class ShopDirectory
                 'price' => $p->price,
                 'unit' => $p->unit->value,
                 'source' => $p->source->value,
+                'note' => $p->note,
+                'startsFrom' => $p->is_starting_price,
             ])->values(),
             'updatedAt' => $shop->updated_at?->locale('id')->translatedFormat('d M Y'),
         ];

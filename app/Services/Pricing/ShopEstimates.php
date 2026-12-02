@@ -55,6 +55,7 @@ class ShopEstimates
                         ? null
                         : round($this->distance->kilometers($coordinates[0], $coordinates[1], $shop->latitude, $shop->longitude), 2),
                     'total' => $total,
+                    'isMinimum' => $breakdown->isMinimum(),
                     'whatsapp' => $shop->whatsapp,
                     'whatsappMessage' => $total === null || $shop->whatsapp === null
                         ? null
@@ -65,10 +66,11 @@ class ShopEstimates
             ->sortBy(fn (array $row) => $row['total'] ?? PHP_INT_MAX)
             ->values();
 
-        $lowest = $rows->pluck('total')->reject(fn (mixed $total) => $total === null)->min();
+        // A minimum ("mulai") total could still grow, so it never decides which shop is cheapest.
+        $lowest = $rows->reject(fn (array $row) => $row['total'] === null || $row['isMinimum'])->pluck('total')->min();
 
         /** @var Collection<int, array<string, mixed>> $flagged */
-        $flagged = $rows->map(fn (array $row) => [...$row, 'cheapest' => $row['total'] !== null && $row['total'] === $lowest]);
+        $flagged = $rows->map(fn (array $row) => [...$row, 'cheapest' => $row['total'] !== null && ! $row['isMinimum'] && $row['total'] === $lowest]);
 
         return $flagged;
     }

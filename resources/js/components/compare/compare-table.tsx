@@ -14,12 +14,18 @@ export type CompareShop = {
     openState: OpenState;
 };
 
+export type PriceMark = {
+    note: string | null;
+    startsFrom: boolean;
+};
+
 export type CompareRow = {
     service: string;
     paperSize: string | null;
     colorMode: string | null;
     unit: string;
     prices: (number | null)[];
+    marks: (PriceMark | null)[];
     cheapest: number[];
 };
 
@@ -45,7 +51,7 @@ function cheapestForVisible(
         .map((index) => ({ index, price: row.prices[index] }))
         .filter(
             (item): item is { index: number; price: number } =>
-                item.price !== null,
+                item.price !== null && !row.marks[item.index]?.startsFrom,
         );
 
     if (available.length < 2) {
@@ -78,6 +84,20 @@ export function CompareTable({
     const scroll = useScrollHint<HTMLDivElement>();
     const cheapestByRow = rows.map((row) =>
         cheapestForVisible(row, shopIndices),
+    );
+    const footnotes = rows.flatMap((row) =>
+        shopIndices.flatMap((shopIndex) => {
+            const note = row.marks[shopIndex]?.note;
+
+            return note
+                ? [
+                      {
+                          key: `${shopIndex}-${row.service}-${row.paperSize}-${row.colorMode}-${row.unit}`,
+                          text: `${shops[shopIndex].name}, ${serviceLabel(row.service).toLowerCase()}${rowDetail(row) ? ` (${rowDetail(row)})` : ''}: ${note}`,
+                      },
+                  ]
+                : [];
+        }),
     );
 
     return (
@@ -143,6 +163,7 @@ export function CompareTable({
                                         </th>
                                         {rows.map((row, rowIndex) => {
                                             const price = row.prices[shopIndex];
+                                            const mark = row.marks[shopIndex];
                                             const isCheapest =
                                                 cheapestByRow[rowIndex].has(
                                                     shopIndex,
@@ -161,8 +182,26 @@ export function CompareTable({
                                                         <span
                                                             className={`inline-block rounded-sm px-1.5 font-display text-lg font-bold ${isCheapest ? 'bg-highlight text-highlight-foreground' : ''}`}
                                                         >
+                                                            {mark?.startsFrom && (
+                                                                <span className="mr-1 text-xs font-normal text-muted-foreground">
+                                                                    mulai
+                                                                </span>
+                                                            )}
                                                             {formatRupiah(
                                                                 price,
+                                                            )}
+                                                            {mark?.note && (
+                                                                <span
+                                                                    aria-hidden
+                                                                >
+                                                                    *
+                                                                </span>
+                                                            )}
+                                                            {mark?.note && (
+                                                                <span className="sr-only">
+                                                                    , catatan:{' '}
+                                                                    {mark.note}
+                                                                </span>
                                                             )}
                                                             {isCheapest && (
                                                                 <span className="sr-only">
@@ -188,6 +227,13 @@ export function CompareTable({
                     />
                 )}
             </div>
+            {footnotes.length > 0 && (
+                <ul className="flex flex-col gap-0.5 text-sm text-muted-foreground">
+                    {footnotes.map((footnote) => (
+                        <li key={footnote.key}>* {footnote.text}</li>
+                    ))}
+                </ul>
+            )}
             {scroll.scrollable && (
                 <p className="text-sm text-muted-foreground">
                     Geser tabel ke samping untuk melihat kolom lainnya.

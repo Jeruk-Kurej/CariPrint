@@ -76,3 +76,24 @@ test('rows follow the service order and keep paper sizes apart', function () {
         ->and($result['rows'][0]['paperSize'])->toBe('a4')
         ->and($result['rows'][1]['paperSize'])->toBe('a3');
 });
+
+test('a note travels with the price it belongs to', function () {
+    $result = (new PriceComparison)->build(collect([
+        comparedShop(1, 'Alfa', [[...blackWhiteA4(500), 'note' => '1.000 per 2 lembar']]),
+        comparedShop(2, 'Beta', [blackWhiteA4(700)]),
+    ]));
+
+    expect($result['rows'][0]['marks'])->toBe([['note' => '1.000 per 2 lembar', 'startsFrom' => false], null])
+        ->and($result['rows'][0]['cheapest'])->toBe([0]);
+});
+
+test('a starting price is never flagged as the cheapest', function () {
+    $result = (new PriceComparison)->build(collect([
+        comparedShop(1, 'Alfa', [[...blackWhiteA4(300), 'is_starting_price' => true]]),
+        comparedShop(2, 'Beta', [blackWhiteA4(700)]),
+        comparedShop(3, 'Gamma', [blackWhiteA4(900)]),
+    ]));
+
+    expect($result['rows'][0]['marks'][0]['startsFrom'])->toBeTrue()
+        ->and($result['rows'][0]['cheapest'])->toBe([1]);
+});

@@ -12,6 +12,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
@@ -41,6 +42,10 @@ class PriceListsRelationManager extends RelationManager
                     PriceSource::Estimated->value => 'Perkiraan',
                 ])
                 ->default(PriceSource::Estimated->value),
+            Toggle::make('is_starting_price')->label('Harga mulai dari')
+                ->helperText('Aktifkan kalau harga sebenarnya bisa lebih tinggi. Tidak akan ditandai paling murah.'),
+            TextInput::make('note')->label('Catatan di website')->maxLength(255)
+                ->helperText('Tampil di samping harga, misalnya "1.000 per 3 lembar".'),
         ])->columns(2);
     }
 
@@ -54,6 +59,7 @@ class PriceListsRelationManager extends RelationManager
                 TextColumn::make('color_mode')->label('Warna')->placeholder('-'),
                 TextColumn::make('price')->label('Harga')->formatStateUsing(fn ($state) => 'Rp '.number_format($state, 0, ',', '.')),
                 TextColumn::make('source')->label('Sumber')->badge(),
+                TextColumn::make('note')->label('Catatan')->placeholder('-')->limit(40),
             ])
             ->headerActions([CreateAction::make()])
             ->recordActions([EditAction::make(), DeleteAction::make()]);
