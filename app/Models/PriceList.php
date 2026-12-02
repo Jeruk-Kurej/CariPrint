@@ -27,15 +27,20 @@ use Illuminate\Support\Carbon;
  * @property int $price
  * @property PriceUnit $unit
  * @property PriceSource $source
+ * @property string|null $note Short remark shown next to the price, e.g. "1.000 per 3 lembar".
+ * @property bool $is_starting_price The price is a lower bound ("mulai"), so it is never called the cheapest.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['service', 'paper_size', 'color_mode', 'price', 'unit', 'source'])]
+#[Fillable(['service', 'paper_size', 'color_mode', 'price', 'unit', 'source', 'note', 'is_starting_price'])]
 #[ObservedBy(PriceListObserver::class)]
 class PriceList extends Model
 {
     /** @use HasFactory<PriceListFactory> */
     use HasFactory;
+
+    /** @var array<string, mixed> */
+    protected $attributes = ['is_starting_price' => false];
 
     /**
      * @return BelongsTo<Shop, $this>
@@ -57,6 +62,7 @@ class PriceList extends Model
             'price' => 'integer',
             'unit' => PriceUnit::class,
             'source' => PriceSource::class,
+            'is_starting_price' => 'boolean',
         ];
     }
 }

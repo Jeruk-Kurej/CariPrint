@@ -28,6 +28,8 @@ export type ShopPrice = {
     price: number;
     unit: string;
     source: 'verified' | 'estimated';
+    note: string | null;
+    startsFrom: boolean;
 };
 
 export type ShopDetail = {

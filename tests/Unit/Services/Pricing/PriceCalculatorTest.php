@@ -80,3 +80,15 @@ test('totals are whole rupiah', function () {
     expect((new PriceCalculator)->forShop($shop, new PrintSpec(PaperSize::A4, bwPages: 3, colorPages: 0))->total())
         ->toBeInt()->toBe(999);
 });
+
+test('a total built on a starting price is marked as a minimum', function () {
+    $shop = Shop::make(['name' => 'Alfa']);
+    $shop->setRelation('priceLists', collect([
+        PriceList::make(['service' => ShopService::SpiralBinding, 'price' => 10000, 'unit' => PriceUnit::Item, 'is_starting_price' => true]),
+    ]));
+
+    $breakdown = (new PriceCalculator)->forShop($shop, new PrintSpec(PaperSize::A4, bwPages: 0, colorPages: 0, copies: 1, binding: ShopService::SpiralBinding));
+
+    expect($breakdown->isMinimum())->toBeTrue()
+        ->and($breakdown->total())->toBe(10000);
+});

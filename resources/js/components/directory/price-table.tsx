@@ -43,7 +43,17 @@ export function PriceTable({ prices }: { prices: ShopPrice[] }) {
                                 </div>
                             </td>
                             <td className="px-3 py-2 text-right font-display text-base font-bold tabular-nums">
+                                {item.startsFrom && (
+                                    <span className="mr-1 text-xs font-normal text-muted-foreground">
+                                        mulai
+                                    </span>
+                                )}
                                 {formatRupiah(item.price)}
+                                {item.note && (
+                                    <p className="font-sans text-xs font-normal text-muted-foreground">
+                                        {item.note}
+                                    </p>
+                                )}
                             </td>
                             <td className="px-3 py-2">
                                 <PriceSourceBadge source={item.source} />

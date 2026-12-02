@@ -19,6 +19,12 @@ readonly class PriceBreakdown
         return $this->missing === [];
     }
 
+    /** True when any line is only a "starts from" price, so the total is a minimum. */
+    public function isMinimum(): bool
+    {
+        return array_any($this->lines, fn (PriceLine $line) => $line->startsFrom);
+    }
+
     public function total(): ?int
     {
         return $this->isAvailable()
