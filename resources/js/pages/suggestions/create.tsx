@@ -25,8 +25,8 @@ export default function SuggestionCreate({
             <Head title="Usulkan tempat" />
             <main className="flex flex-col gap-8 px-4 py-8 sm:py-12">
                 <PageHeader
-                    title="Usulkan tempat printing"
-                    intro="Tahu tempat print yang belum ada di CariPrint? Kirim datanya. Tim kami mengecek dulu, lalu menambahkannya ke daftar."
+                    title="Usulkan tempat print"
+                    intro="Tahu tempat print yang belum ada di CariPrint? Kirim datanya. Tim kami akan cek dulu sebelum menambahkannya ke daftar."
                 />
 
                 {email === null ? (
@@ -39,7 +39,8 @@ export default function SuggestionCreate({
                             Kami minta kamu masuk dengan Google supaya tanda
                             terima dan hasil usulan bisa dikirim ke emailmu, dan
                             kamu bisa melihat statusnya di halaman Akunku.
-                            Setelah masuk, kamu kembali ke halaman ini.
+                            Setelah masuk, kamu akan otomatis kembali ke halaman
+                            ini.
                         </p>
                         <Button asChild size="lg">
                             <Link href={login()}>Masuk untuk mengusulkan</Link>
@@ -55,10 +56,10 @@ export default function SuggestionCreate({
                             Terima kasih, usulanmu sudah kami terima
                         </h2>
                         <p>
-                            Kami mengirim tanda terima ke emailmu. Admin
-                            mengecek datanya dulu, lalu memberi kabar lewat
-                            email yang sama. Tempat itu muncul di daftar setelah
-                            ditambahkan.
+                            Tanda terima sudah kami kirim ke emailmu. Admin akan
+                            cek datanya dulu, lalu mengabarimu lewat email yang
+                            sama. Tempatnya akan muncul di daftar setelah
+                            disetujui.
                         </p>
                         <div className="flex flex-wrap gap-2">
                             <Button asChild>
@@ -113,7 +114,7 @@ export default function SuggestionCreate({
                                 </div>
                                 <div className={fieldClass}>
                                     <Label htmlFor="maps_url">
-                                        Tautan Google Maps (opsional)
+                                        Link Google Maps (opsional)
                                     </Label>
                                     <Input
                                         id="maps_url"
@@ -155,7 +156,7 @@ export default function SuggestionCreate({
                                 >
                                     {processing && <Spinner />}
                                     {processing
-                                        ? 'Mengirim usulan'
+                                        ? 'Mengirim usulan...'
                                         : 'Kirim usulan'}
                                 </Button>
                                 <p className="text-sm text-foreground/70">

@@ -158,7 +158,7 @@ test('a page number beyond the attached document is refused', function () {
         ->post('/agent', ['request' => 'Print halaman 1-50', 'total_pages' => 30])
         ->assertRedirect('/agent')
         ->assertSessionHasErrors([
-            'request' => 'Dokumenmu 30 halaman, tetapi permintaanmu menyebut halaman di luar itu. Periksa lagi nomor halamannya.',
+            'request' => 'Dokumenmu hanya 30 halaman, tapi nomor halaman yang kamu tulis melebihi jumlah itu. Cek lagi nomor halamannya ya.',
         ]);
 });
 

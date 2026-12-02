@@ -86,7 +86,7 @@ test('the AI is not called once the shared daily quota is used up', function () 
     $this->postJson('/tempat/cari-ai', ['sentence' => 'murah'])->assertOk();
     $this->postJson('/tempat/cari-ai', ['sentence' => 'murah'])
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['sentence' => 'Jatah asisten']);
+        ->assertJsonValidationErrors(['sentence' => 'Kuota AI']);
 
     expect($calls)->toBe(2);
 });

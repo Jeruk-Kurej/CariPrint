@@ -21,7 +21,7 @@ const notes = [
     },
     {
         title: 'Cara kerja',
-        text: 'Arti Buka, Perkiraan, dan jarak, serta siapa yang menghitungnya.',
+        text: 'Penjelasan status Buka, label Perkiraan, dan cara hitung jarak serta biaya.',
         href: howItWorks().url,
         paper: 'bg-note-mint -rotate-[0.6deg]',
     },
@@ -53,7 +53,7 @@ export function MapAndNotes({ shops }: { shops: ShopSummary[] }) {
                     heightClass="h-80 lg:h-[26rem]"
                 />
                 <p className="text-sm text-muted-foreground">
-                    Ketuk sebuah titik untuk membuka halaman tempatnya.
+                    Pilih titik di peta untuk lihat detail tempat print.
                 </p>
             </div>
             <ul className="flex flex-col justify-center gap-5">

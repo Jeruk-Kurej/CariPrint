@@ -64,10 +64,10 @@ export default function DirectoryIndex({ shops, quota }: Props) {
 
     return (
         <>
-            <Head title="Cari tempat printing" />
+            <Head title="Cari tempat print" />
             <main className="flex flex-col gap-6 px-4 py-8 sm:py-12">
                 <header className="flex flex-col gap-2">
-                    <PageTitle>Cari tempat printing</PageTitle>
+                    <PageTitle>Cari tempat print</PageTitle>
                     <p className="text-muted-foreground">
                         <span className="font-display font-bold text-foreground tabular-nums">
                             {filters.openCount}
@@ -78,7 +78,7 @@ export default function DirectoryIndex({ shops, quota }: Props) {
 
                 {shops.length === 0 ? (
                     <EmptyState
-                        title="Belum ada tempat printing"
+                        title="Belum ada tempat print"
                         hint="Tim survei masih menyiapkan datanya."
                     />
                 ) : (

@@ -37,8 +37,8 @@ export function PdfAttachment({ pdf }: { pdf: PdfAttachmentState }) {
                             {file.status === 'ready'
                                 ? `${formatNumber(file.pages)} halaman`
                                 : file.total === null
-                                  ? 'Membaca file'
-                                  : `Memeriksa warna ${formatNumber(file.done)}/${formatNumber(file.total)}`}
+                                  ? 'Membaca file...'
+                                  : `Mengecek warna ${formatNumber(file.done)}/${formatNumber(file.total)}`}
                         </span>
                         <Button
                             type="button"
@@ -74,9 +74,9 @@ export function PdfAttachment({ pdf }: { pdf: PdfAttachmentState }) {
             )}
 
             <p className="text-xs text-muted-foreground">
-                Opsional. Browsermu mengukur warna tiap halaman, dan filenya
-                tidak ikut dikirim ke server. Yang dikirim hanya persentase
-                warna tiap halaman.
+                Opsional. Pengecekan warna dilakukan langsung di browser—file
+                PDF-mu tidak dikirim ke server, hanya persentase warna tiap
+                halaman.
             </p>
         </div>
     );

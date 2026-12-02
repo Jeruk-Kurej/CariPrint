@@ -11,19 +11,19 @@ const messages: Record<number, { title: string; intro: string }> = {
     },
     404: {
         title: 'Halaman tidak ditemukan',
-        intro: 'Tautannya mungkin sudah lama, atau tempat yang kamu cari sudah tidak ada di CariPrint. Coba cari lagi dari daftar tempat.',
+        intro: 'Link-nya mungkin sudah lama, atau tempat yang kamu cari sudah tidak ada di CariPrint. Coba cari lagi dari daftar tempat.',
     },
     419: {
-        title: 'Halaman sudah kedaluwarsa',
-        intro: 'Halaman ini terlalu lama terbuka. Kembali ke beranda lalu coba lagi.',
+        title: 'Sesi halaman sudah habis',
+        intro: 'Halaman ini terlalu lama dibiarkan terbuka. Kembali ke beranda lalu coba lagi.',
     },
     500: {
-        title: 'Ada yang salah di sisi kami',
-        intro: 'Coba lagi beberapa menit lagi. Kalau masih begini, kabari tim CariPrint.',
+        title: 'Terjadi gangguan di server kami',
+        intro: 'Coba beberapa menit lagi. Kalau masih begini, kabari tim CariPrint.',
     },
     503: {
-        title: 'CariPrint sedang dirawat',
-        intro: 'Kami sedang memperbarui situs. Coba lagi beberapa menit lagi.',
+        title: 'CariPrint sedang dalam perbaikan',
+        intro: 'Kami sedang memperbarui website. Coba beberapa menit lagi ya.',
     },
 };
 

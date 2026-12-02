@@ -40,7 +40,7 @@ export function PublicFooter() {
 
                 <div className="flex flex-col gap-1 border-t py-4 text-xs text-muted-foreground sm:flex-row sm:justify-between">
                     <p>© {new Date().getFullYear()} CariPrint</p>
-                    <p>Pesan dan bayar langsung ke tempatnya.</p>
+                    <p>Pesan dan bayar langsung di tempat print.</p>
                 </div>
             </div>
         </footer>

@@ -43,7 +43,7 @@ export default function Contact({
                         <h2 className="font-display text-2xl font-extrabold">
                             Terima kasih, pesanmu sudah kami terima
                         </h2>
-                        <p>Kami membalas lewat email yang kamu tulis.</p>
+                        <p>Kami akan membalas lewat email yang kamu tulis.</p>
                         <Button asChild className="min-h-11">
                             <Link href={homeUrl}>Kembali ke beranda</Link>
                         </Button>
@@ -149,7 +149,7 @@ export default function Contact({
                                 >
                                     {processing && <Spinner />}
                                     {processing
-                                        ? 'Mengirim pesan'
+                                        ? 'Mengirim pesan...'
                                         : 'Kirim pesan'}
                                 </Button>
                                 <p className="text-sm text-foreground/70">

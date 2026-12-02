@@ -28,8 +28,8 @@ export function FlyerBoard({ featured, shops }: Props) {
                     Yang masih buka sekarang
                 </h2>
                 <p className="w-full text-sm text-muted-foreground">
-                    Tempat yang sedang buka dan sudah punya harga, dengan print
-                    termurah di atas. Sisanya ada di Lihat semua tempat.
+                    Tempat print yang sedang buka dan sudah ada daftar harganya,
+                    diurutkan dari yang termurah.
                 </p>
                 <Link
                     href={directoryIndex().url}

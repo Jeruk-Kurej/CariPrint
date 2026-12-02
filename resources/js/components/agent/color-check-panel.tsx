@@ -19,7 +19,7 @@ export function ColorCheckPanel({ pdf }: { pdf: PdfAttachmentState }) {
                 aria-live="polite"
                 className="border-t pt-2.5 text-xs text-muted-foreground"
             >
-                Menilai warna tiap halaman
+                Mengecek warna tiap halaman...
             </p>
         );
     }
@@ -57,8 +57,9 @@ export function ColorCheckPanel({ pdf }: { pdf: PdfAttachmentState }) {
 
             <div className="flex flex-col gap-1.5">
                 <p className="text-xs text-muted-foreground">
-                    Ketuk nomor halaman untuk memilih warna atau hitam-putih.
-                    Garis putus-putus berarti mungkin cukup hitam-putih.
+                    Pilih nomor halaman untuk ganti antara warna atau
+                    hitam-putih. Garis putus-putus berarti mungkin cukup
+                    hitam-putih.
                 </p>
                 <ul className="flex max-h-44 flex-wrap gap-1.5 overflow-y-auto">
                     {colored.map(({ page, need }) => {
@@ -115,15 +116,14 @@ export function ColorCheckPanel({ pdf }: { pdf: PdfAttachmentState }) {
 
             <p className="font-medium">
                 {file.chosen.length === 0
-                    ? 'Semua halaman dicetak hitam-putih.'
-                    : `Berwarna: hal. ${formatPageNumbers(file.chosen)}. Sisanya hitam-putih.`}
+                    ? 'Semua halaman diprint hitam-putih.'
+                    : `Warna: hal. ${formatPageNumbers(file.chosen)}. Sisanya hitam-putih.`}
             </p>
 
             {savings !== null && savings.saving > 0 && (
                 <p className="rounded-md bg-note-mint px-3 py-2 font-semibold">
                     Hemat {formatRupiah(savings.saving)} di {savings.shop}{' '}
-                    dibanding semua halaman berwarna dicetak dengan warna
-                    (hitungan per salinan A4).
+                    dibanding print warna semua (per 1 rangkap A4).
                 </p>
             )}
         </div>

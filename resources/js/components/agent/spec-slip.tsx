@@ -60,7 +60,7 @@ function assumptionNote(spec: PrintSpec): string | null {
 
     return guesses.length === 0
         ? null
-        : `Kami anggap ${guesses.join(' dan ')} karena tidak kamu sebut. Kalau salah, ubah di bawah.`;
+        : `Otomatis diisi ${guesses.join(' dan ')} karena belum disebutkan. Bisa diubah di bawah kalau kurang pas.`;
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -199,8 +199,8 @@ export function SpecSlip({ spec, coordinates }: Props) {
             </Row>
             <p className="text-sm text-muted-foreground">
                 {note ??
-                    'Biayanya dihitung ulang setiap kamu mengubah pilihan di atas.'}{' '}
-                Jumlah halaman mengikuti tulisan permintaanmu.
+                    'Biaya otomatis dihitung ulang setiap kamu ubah pilihan di atas.'}{' '}
+                Jumlah halaman mengikuti permintaan yang kamu tulis.
             </p>
         </div>
     );

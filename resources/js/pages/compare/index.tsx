@@ -158,9 +158,9 @@ export default function CompareIndex({ shops, rows, withoutPrices }: Props) {
                         )}
 
                         <p className="text-sm text-muted-foreground">
-                            Harga di sini masih perkiraan, jadi bisa berbeda
-                            saat kamu cek langsung. Sumber dan tanggal pembaruan
-                            tiap harga ada di halaman tempatnya.
+                            Harga di sini masih perkiraan dan bisa berbeda di
+                            lokasi. Sumber dan tanggal pembaruan tiap harga bisa
+                            dilihat di halaman detail tempat print.
                         </p>
                     </>
                 )}

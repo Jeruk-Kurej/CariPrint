@@ -11,6 +11,6 @@ class SearchAssistantUnavailable extends RuntimeException
 {
     public function __construct()
     {
-        parent::__construct('Cari pakai AI belum bisa dipakai saat ini. Pakai pencarian dan filter biasa dulu.');
+        parent::__construct('Fitur Cari pakai AI sedang tidak tersedia. Gunakan pencarian dan filter biasa dulu ya.');
     }
 }

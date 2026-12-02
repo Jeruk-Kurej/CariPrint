@@ -90,7 +90,7 @@ export function PublicHeader() {
                             Daftar halaman CariPrint
                         </SheetDescription>
                         <nav
-                            aria-label="Menu seluler"
+                            aria-label="Menu navigasi"
                             className="flex flex-col px-2"
                         >
                             {mainNav.map((link) => (

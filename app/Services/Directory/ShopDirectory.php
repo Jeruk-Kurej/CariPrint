@@ -101,7 +101,7 @@ class ShopDirectory
                 'unit' => $p->unit->value,
                 'source' => $p->source->value,
             ])->values(),
-            'updatedAt' => $shop->updated_at?->format('d M Y'),
+            'updatedAt' => $shop->updated_at?->locale('id')->translatedFormat('d M Y'),
         ];
     }
 }

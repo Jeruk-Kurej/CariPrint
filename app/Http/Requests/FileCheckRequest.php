@@ -50,7 +50,7 @@ class FileCheckRequest extends FormRequest
                 }
 
                 if (max([0, ...$this->chosenPages()]) > count($this->shares())) {
-                    $validator->errors()->add('chosen', 'Pilihan halaman berwarna tidak cocok dengan jumlah halaman file. Lampirkan ulang file PDF-nya.');
+                    $validator->errors()->add('chosen', 'Pilihan halaman berwarna tidak sesuai dengan jumlah halaman file. Lampirkan ulang file PDF-nya.');
                 }
             },
         ];

@@ -29,7 +29,7 @@ function missingLabel(missing: string[]): string {
             : serviceLabel(key).toLowerCase(),
     );
 
-    return `Tidak ada harga ${names.join(', ')}`;
+    return `Harga ${names.join(', ')} belum tersedia`;
 }
 
 /** Satu tempat di hasil estimasi. Seluruh baris membuka halaman tempat, tombol WhatsApp membawa pesan yang sudah ditulis. */

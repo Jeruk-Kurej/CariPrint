@@ -8,9 +8,9 @@ import { index as directoryIndex } from '@/routes/directory';
 
 const steps = [
     'Buka halaman Cari tempat. Izinkan lokasi kalau kamu mau daftar diurutkan dari yang terdekat.',
-    'Lihat status buka, harga mulai dari, dan jarak tiap tempat. Pakai filter Masih buka kalau sedang buru-buru.',
-    'Buka halaman sebuah tempat untuk melihat daftar harga lengkap, jam buka, layanan, dan lokasinya di peta.',
-    'Hubungi tempatnya lewat tombol WhatsApp. Pesan dan bayarnya langsung ke tempat itu.',
+    'Lihat status buka, harga termurah, dan jarak tiap tempat. Pakai filter Masih buka kalau sedang buru-buru.',
+    'Pilih salah satu tempat untuk lihat daftar harga lengkap, jam buka, layanan, dan lokasinya di peta.',
+    'Hubungi tempat print lewat tombol WhatsApp. Pesan dan bayarnya langsung di sana.',
 ];
 
 export default function HowItWorks() {
@@ -26,7 +26,7 @@ export default function HowItWorks() {
 
                 <section className="flex flex-col gap-4">
                     <h2 className="font-display text-2xl font-bold tracking-tight">
-                        Dari mencari sampai menghubungi
+                        Dari cari tempat sampai chat WhatsApp
                     </h2>
                     <ol className="grid gap-4 sm:grid-cols-2">
                         {steps.map((step, index) => (
@@ -46,7 +46,7 @@ export default function HowItWorks() {
                 </section>
 
                 <div className="grid items-start gap-8 lg:grid-cols-[1.2fr_1fr]">
-                    <Section title="Arti tanda yang kamu lihat">
+                    <Section title="Arti status dan label">
                         <p>
                             <strong className="text-foreground">Buka</strong>,{' '}
                             <strong className="text-foreground">
@@ -84,22 +84,22 @@ export default function HowItWorks() {
                     >
                         <Fastener id={1} />
                         <h2 className="font-display text-2xl font-bold tracking-tight">
-                            Apa yang dikerjakan AI
+                            Peran AI di CariPrint
                         </h2>
                         <p className="text-sm text-foreground/85">
                             Asisten cetak hanya membaca kalimatmu dan
                             mengubahnya menjadi spesifikasi: ukuran kertas,
                             jumlah halaman hitam-putih dan warna, jumlah
                             rangkap, dan jilid. Kalau kamu melampirkan PDF,
-                            browsermu mengukur warna tiap halaman, lalu aturan
-                            di server (bukan AI) menilai halaman mana yang perlu
-                            warna dan berapa hematnya. Filenya tidak diunggah ke
-                            server.
+                            browser-mu mengecek warna tiap halaman, lalu sistem
+                            kami (bukan AI) menghitung halaman mana yang perlu
+                            diprint warna dan berapa hematnya. Filenya tidak
+                            dikirim ke server.
                         </p>
                         <p className="text-sm text-foreground/85">
                             Di halaman Cari tempat, tombol Cari pakai AI
                             mengubah kalimatmu menjadi filter yang bisa kamu
-                            ubah sendiri. Jatah hariannya sama dengan jatah
+                            ubah sendiri. Kuota hariannya sama dengan kuota
                             asisten cetak. Pencarian dan filter biasa bisa
                             dipakai tanpa batas.
                         </p>

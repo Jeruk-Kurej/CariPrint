@@ -117,7 +117,7 @@ test('an expired sign-in session asks the visitor to try again', function () {
 
     $this->get('/masuk/google/callback')
         ->assertRedirect('/login')
-        ->assertSessionHasErrors(['google' => 'Sesi masuk kedaluwarsa. Tekan Masuk dengan Google sekali lagi.']);
+        ->assertSessionHasErrors(['google' => 'Sesi login sudah habis. Klik Masuk dengan Google sekali lagi.']);
     $this->assertGuest();
 });
 
@@ -127,7 +127,7 @@ test('an unexpected Google failure is logged so the cause can be found, and the 
 
     $this->get('/masuk/google/callback')
         ->assertRedirect('/login')
-        ->assertSessionHasErrors(['google' => 'Masuk dengan Google gagal. Coba lagi beberapa menit lagi.']);
+        ->assertSessionHasErrors(['google' => 'Gagal masuk dengan Google. Coba beberapa menit lagi.']);
 
     Exceptions::assertReported(fn (RuntimeException $exception) => $exception->getMessage() === 'invalid_client');
     $this->assertGuest();

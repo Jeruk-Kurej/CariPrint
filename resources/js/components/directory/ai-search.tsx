@@ -60,7 +60,7 @@ export function AiSearch({
     const error =
         http.errors.sentence ??
         (failed
-            ? 'Cari pakai AI gagal. Cek koneksimu, atau pakai filter biasa.'
+            ? 'Pencarian AI gagal. Cek koneksi internetmu, atau pakai filter manual.'
             : null);
 
     return (
@@ -77,26 +77,26 @@ export function AiSearch({
                     {http.processing ? 'Membaca...' : 'Cari pakai AI'}
                 </Button>
                 <p className="min-w-0 flex-1 text-xs text-muted-foreground">
-                    Bisa tulis kalimat, misalnya “print F4 termurah di Ngagel”.
-                    {remaining !== null && ` Sisa jatah AI: ${remaining}.`}
+                    Bisa tulis kalimat, misalnya “print F4 termurah dekat UC”.
+                    {remaining !== null && ` Sisa kuota AI: ${remaining}.`}
                 </p>
             </div>
             <div aria-live="polite" className="text-xs">
                 {error && <p className="text-destructive">{error}</p>}
                 {answer && !answer.filters && (
                     <p>
-                        Tidak ada filter yang bisa dibaca dari kalimat itu. Coba
-                        sebut area, ukuran kertas, atau layanan.
+                        Filter tidak ditemukan dari kalimat itu. Coba sebutkan
+                        area, ukuran kertas, atau layanan.
                     </p>
                 )}
                 {answer?.filters && (
                     <p>
                         Filter sudah diisi, ubah kalau kurang pas.
                         {answer.area &&
-                            ` Area dicari dari alamat yang berisi “${answer.area}”, jadi tempat di dekatnya dengan alamat lain tidak ikut.`}
+                            ` Pencarian area mencocokkan alamat yang memuat “${answer.area}”, jadi tempat di sekitarnya dengan nama jalan lain mungkin tidak muncul.`}
                         {answer.filters.maxKm !== null &&
                             !hasDistance &&
-                            ' Batas jarak belum dipakai karena lokasi mati.'}{' '}
+                            ' Filter jarak belum aktif karena izin lokasi belum dinyalakan.'}{' '}
                         <button
                             type="button"
                             onClick={() => {

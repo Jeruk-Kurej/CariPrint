@@ -31,7 +31,7 @@ class StoreContactMessageRequest extends FormRequest
     {
         return [
             'category.required' => 'Pilih jenis pesannya dulu.',
-            'category.enum' => 'Jenis pesan yang kamu pilih tidak dikenal.',
+            'category.enum' => 'Jenis pesan tidak valid.',
             'email.required' => 'Isi emailmu supaya kami bisa membalas.',
             'message.required' => 'Tulis pesannya dulu.',
             'message.min' => 'Ceritakan sedikit lebih jelas, minimal :min karakter.',

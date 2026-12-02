@@ -46,8 +46,8 @@ export function ReportShop({
         >
             <SectionHeading id="ada-yang-salah">Ada yang salah?</SectionHeading>
             <p className="max-w-xl text-muted-foreground">
-                Jam buka, nomor, atau harganya tidak cocok? Beri tahu kami, dan
-                admin akan memeriksanya.
+                Jam buka, nomor WA, atau harganya tidak sesuai? Beri tahu kami
+                biar segera dicek admin.
             </p>
 
             {!auth.user ? (
@@ -78,8 +78,7 @@ export function ReportShop({
                     <DialogContent>
                         <DialogTitle>Laporkan data yang salah</DialogTitle>
                         <DialogDescription>
-                            Pilih jenis masalahnya, lalu ceritakan apa yang
-                            benar menurutmu.
+                            Pilih jenis masalah, lalu tulis info yang benar.
                         </DialogDescription>
 
                         <Form

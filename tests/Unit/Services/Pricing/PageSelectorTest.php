@@ -54,7 +54,7 @@ test('a position outside the document is refused', function (int $from, int $to)
     'past the last page' => [1, 50],
     'page zero' => [0, 5],
     'more pages from the end than the document has' => [-31, -1],
-])->throws(UnreadablePrintRequest::class, 'Dokumenmu 30 halaman');
+])->throws(UnreadablePrintRequest::class, 'Dokumenmu hanya 30 halaman');
 
 test('a page number above the limit is refused when the document length is unknown', function () {
     config(['cariprint.uploads.max_pages' => 100]);

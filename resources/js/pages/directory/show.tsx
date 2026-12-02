@@ -62,7 +62,7 @@ export default function ShopShow({
                         {shop.whatsapp && (
                             <WhatsAppButton
                                 phone={shop.whatsapp}
-                                message={`Halo ${shop.name}, saya mau tanya harga printing.`}
+                                message={`Halo ${shop.name}, saya mau tanya harga print.`}
                             />
                         )}
                     </div>
@@ -77,7 +77,7 @@ export default function ShopShow({
                                 Terverifikasi
                             </span>{' '}
                             berarti harganya sudah dikonfirmasi langsung ke
-                            tempatnya.{' '}
+                            tempat print.{' '}
                             <span className="font-medium text-foreground">
                                 Perkiraan
                             </span>{' '}

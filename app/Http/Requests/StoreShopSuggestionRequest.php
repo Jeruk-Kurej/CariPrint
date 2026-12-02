@@ -30,7 +30,7 @@ class StoreShopSuggestionRequest extends FormRequest
         return [
             'name' => 'nama tempat',
             'address' => 'alamat',
-            'maps_url' => 'tautan Google Maps',
+            'maps_url' => 'link Google Maps',
             'note' => 'catatan',
         ];
     }

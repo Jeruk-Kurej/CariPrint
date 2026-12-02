@@ -37,7 +37,7 @@ test('a guest can ask only as many times as the guest quota allows', function ()
     askAssistant($this)->assertRedirect('/agent')->assertSessionHasErrors('request');
 
     expect(session('errors')->first('request'))
-        ->toContain('2 permintaan per hari')
+        ->toContain('2 kali per hari')
         ->toContain('Masuk dengan Google');
 });
 
@@ -63,7 +63,7 @@ test('a failed AI call does not use up the allowance', function () {
     askAssistant($this)->assertSessionHasErrors('request');
     askAssistant($this)->assertSessionHasErrors('request');
 
-    expect(session('errors')->first('request'))->not->toContain('Jatah asisten');
+    expect(session('errors')->first('request'))->not->toContain('Kuota AI');
 });
 
 test('an invalid request does not use up the allowance', function () {
@@ -84,7 +84,7 @@ test('a logged-in user has the larger quota and is told to wait until tomorrow',
     askAssistant($this)->assertSessionHasErrors('request');
 
     expect(session('errors')->first('request'))
-        ->toContain('4 permintaan per hari')
+        ->toContain('4 kali per hari')
         ->not->toContain('Masuk dengan Google');
 });
 

@@ -3,7 +3,7 @@ export function ShopListSkeleton({ count }: { count: number }) {
         <div
             className="grid gap-6 pt-3 sm:grid-cols-2"
             aria-busy="true"
-            aria-label="Memuat tempat printing"
+            aria-label="Memuat tempat print"
         >
             {Array.from({ length: count }, (_, index) => (
                 <div

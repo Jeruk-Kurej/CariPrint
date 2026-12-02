@@ -18,7 +18,7 @@ const textExamples: Example[] = [
 
 const pdfExamples: Example[] = [
     {
-        label: 'Semua hitam putih, spiral',
+        label: 'Semua hitam-putih, spiral',
         text: 'Print file ini hitam putih, jilid spiral',
     },
     {
@@ -45,7 +45,7 @@ type Props = {
 export function ExamplePrompts({ hasPdf, onPick }: Props) {
     return (
         <div className="flex flex-col gap-1">
-            <p className="text-sm font-semibold">Contoh, ketuk untuk mengisi</p>
+            <p className="text-sm font-semibold">Contoh (klik untuk pakai)</p>
             <ChipRow label="Contoh permintaan" fadeFrom="from-note-yellow">
                 {(hasPdf ? pdfExamples : textExamples).map((example) => (
                     <FilterChip

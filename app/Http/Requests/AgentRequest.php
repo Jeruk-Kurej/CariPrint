@@ -54,7 +54,7 @@ class AgentRequest extends FormRequest
                 $total = $this->documentPages();
 
                 if ($total === null || max([0, ...$this->coloredPages()]) > $total) {
-                    $validator->errors()->add('colored_pages', 'Daftar halaman berwarna tidak cocok dengan jumlah halaman file. Lampirkan ulang file PDF-nya.');
+                    $validator->errors()->add('colored_pages', 'Daftar halaman berwarna tidak sesuai dengan jumlah halaman file. Lampirkan ulang file PDF-nya.');
                 }
             },
         ];

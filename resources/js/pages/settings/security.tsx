@@ -26,8 +26,8 @@ export default function Security(props: Props) {
             <div className="space-y-6">
                 <Heading
                     variant="small"
-                    title="Ganti kata sandi"
-                    description="Pakai kata sandi yang panjang dan acak supaya akunmu aman"
+                    title="Ganti password"
+                    description="Gunakan password yang kuat dan unik agar akunmu tetap aman"
                 />
 
                 <Form
@@ -56,7 +56,7 @@ export default function Security(props: Props) {
                         <>
                             <div className="grid gap-2">
                                 <Label htmlFor="current_password">
-                                    Kata sandi saat ini
+                                    Password saat ini
                                 </Label>
 
                                 <PasswordInput
@@ -65,16 +65,14 @@ export default function Security(props: Props) {
                                     name="current_password"
                                     className="mt-1 block w-full"
                                     autoComplete="current-password"
-                                    placeholder="Kata sandi saat ini"
+                                    placeholder="Password saat ini"
                                 />
 
                                 <InputError message={errors.current_password} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password">
-                                    Kata sandi baru
-                                </Label>
+                                <Label htmlFor="password">Password baru</Label>
 
                                 <PasswordInput
                                     id="password"
@@ -82,7 +80,7 @@ export default function Security(props: Props) {
                                     name="password"
                                     className="mt-1 block w-full"
                                     autoComplete="new-password"
-                                    placeholder="Kata sandi baru"
+                                    placeholder="Password baru"
                                     passwordrules={props.passwordRules}
                                 />
 
@@ -91,7 +89,7 @@ export default function Security(props: Props) {
 
                             <div className="grid gap-2">
                                 <Label htmlFor="password_confirmation">
-                                    Ulangi kata sandi
+                                    Ulangi password
                                 </Label>
 
                                 <PasswordInput
@@ -99,7 +97,7 @@ export default function Security(props: Props) {
                                     name="password_confirmation"
                                     className="mt-1 block w-full"
                                     autoComplete="new-password"
-                                    placeholder="Ulangi kata sandi"
+                                    placeholder="Ulangi password"
                                     passwordrules={props.passwordRules}
                                 />
 

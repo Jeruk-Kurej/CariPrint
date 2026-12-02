@@ -34,11 +34,11 @@ class GoogleLoginController extends Controller
         } catch (GoogleLoginRejected $exception) {
             return $this->failed($exception->getMessage());
         } catch (InvalidStateException) {
-            return $this->failed('Sesi masuk kedaluwarsa. Tekan Masuk dengan Google sekali lagi.');
+            return $this->failed('Sesi login sudah habis. Klik Masuk dengan Google sekali lagi.');
         } catch (Throwable $exception) {
             report($exception);
 
-            return $this->failed('Masuk dengan Google gagal. Coba lagi beberapa menit lagi.');
+            return $this->failed('Gagal masuk dengan Google. Coba beberapa menit lagi.');
         }
 
         Auth::login($user, remember: true);

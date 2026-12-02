@@ -90,10 +90,10 @@ export function FilterPanel({
             />
             {(choice !== '' || filters.sort === 'price') && (
                 <p aria-live="polite" className="text-xs text-muted-foreground">
-                    {pricedCount} dari {filters.visibleShops.length} tempat di
-                    daftar punya harga print{choice && ` ${choice}`}. Yang belum
-                    punya tetap tampil
-                    {filters.sort === 'price' && ' di urutan bawah'}.
+                    {pricedCount} dari {filters.visibleShops.length} tempat
+                    punya harga print{choice && ` ${choice}`}. Sisanya tetap
+                    tampil
+                    {filters.sort === 'price' && ' di bagian bawah'}.
                 </p>
             )}
             {(serviceChips.length > 1 || filters.services.length > 0) && (
@@ -133,7 +133,7 @@ export function FilterPanel({
                 <p aria-live="polite" className="text-xs text-muted-foreground">
                     {locationStatus === 'loading'
                         ? 'Mencari lokasimu...'
-                        : 'Lokasi mati, jadi urut nama. Izinkan lokasi untuk urutan terdekat dan filter jarak.'}
+                        : 'Lokasi belum aktif, jadi daftar diurutkan sesuai nama. Aktifkan lokasi untuk urutkan dari yang terdekat dan pakai filter jarak.'}
                 </p>
             )}
         </section>

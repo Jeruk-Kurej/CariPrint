@@ -14,7 +14,7 @@ export function OpenStatusLine({
                 <span>Buka lagi {shop.opensAt}</span>
             )}
             {shop.openState !== 'closed' && shop.closesAt && (
-                <span>Tutup pukul {shop.closesAt}</span>
+                <span>Tutup jam {shop.closesAt}</span>
             )}
         </div>
     );

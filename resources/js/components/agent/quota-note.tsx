@@ -25,7 +25,7 @@ export function QuotaNote({ quota }: { quota: AiQuotaStatus }) {
                     >
                         Masuk
                     </Link>{' '}
-                    untuk jatah lebih banyak.
+                    untuk kuota lebih banyak.
                 </>
             )}
         </p>

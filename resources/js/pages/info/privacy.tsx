@@ -12,7 +12,7 @@ export default function Privacy() {
                 <PageHeader
                     divided
                     title="Kebijakan privasi"
-                    intro="CariPrint tidak menjual datamu dan tidak menyimpan lokasimu. Di bawah ini yang kami proses, untuk apa, dan siapa yang bisa melihatnya."
+                    intro="CariPrint tidak menjual datamu dan tidak menyimpan lokasimu. Berikut data yang kami proses, tujuannya, dan siapa saja yang bisa melihatnya."
                 />
 
                 <Section title="Data yang kami simpan">
@@ -20,20 +20,21 @@ export default function Privacy() {
                         Kalau kamu masuk dengan Google, kami menyimpan nama,
                         alamat email, dan ID akun Google-mu. Datanya dipakai
                         untuk mengenali akunmu dan mengabari usulan tempat yang
-                        kamu kirim. Kami tidak menerima kata sandi Google-mu dan
+                        kamu kirim. Kami tidak menerima password Google-mu dan
                         tidak membaca Gmail, kontak, atau data Google lain.
                     </p>
                     <p>
                         Kalau kamu mengusulkan tempat, kami menyimpan nama
-                        tempat, alamat, tautan Google Maps, catatan yang kamu
+                        tempat, alamat, link Google Maps, catatan yang kamu
                         tulis, dan emailmu. Hanya admin CariPrint yang
                         melihatnya, dan usulan itu tidak tampil di website
                         sebelum admin menambahkannya.
                     </p>
                     <p>
                         Agar kamu tetap masuk, sistem menyimpan sesi sementara,
-                        termasuk alamat IP dan jenis browser. Pembatas jumlah
-                        kiriman juga memakai alamat IP untuk sementara waktu.
+                        termasuk alamat IP dan jenis browser. Sistem pembatas
+                        spam dan kuota juga memakai alamat IP untuk sementara
+                        waktu.
                     </p>
                 </Section>
 
@@ -41,7 +42,7 @@ export default function Privacy() {
                     <p>
                         Browser meminta izinmu sebelum membagikan lokasi.
                         Koordinatnya dikirim ke server hanya untuk menghitung
-                        jarak garis lurus ke tempat printing saat itu juga, dan{' '}
+                        jarak garis lurus ke tempat print saat itu juga, dan{' '}
                         <strong className="text-foreground">
                             tidak disimpan atau dicatat
                         </strong>
@@ -59,10 +60,10 @@ export default function Privacy() {
                     <p>
                         File PDF yang kamu lampirkan dibaca di browsermu dan{' '}
                         <strong className="text-foreground">
-                            tidak diunggah
+                            tidak dikirim ke server
                         </strong>
-                        . Server hanya menerima jumlah halaman dan berapa persen
-                        tiap halaman berwarna, tidak pernah isi halamannya.
+                        . Server hanya menerima jumlah halaman dan persentase
+                        warna tiap halaman—isi filenya tidak pernah dikirim.
                     </p>
                 </Section>
 
@@ -72,8 +73,8 @@ export default function Privacy() {
                         pencarian dikirim ke Google Gemini supaya diubah menjadi
                         filter. Lokasimu tidak ikut dikirim, dan fitur ini tidak
                         menyimpan kalimatmu di database. Teks di kotak pencarian
-                        juga tertulis di alamat halaman, jadi jangan menulis
-                        data pribadi di situ.
+                        juga muncul di URL halaman, jadi jangan tulis data
+                        pribadi di situ.
                     </p>
                 </Section>
 
@@ -90,16 +91,16 @@ export default function Privacy() {
                     <p>
                         Kami mengirim email tanda terima saat usulanmu masuk dan
                         email hasil saat admin menerima atau menolaknya. Isinya
-                        hanya tentang usulanmu. Laporan data salah tidak
-                        dikirimi email ke kamu, hanya ke admin.
+                        hanya tentang usulanmu. Untuk laporan data salah,
+                        notifikasi email hanya dikirim ke admin, bukan ke kamu.
                     </p>
                 </Section>
 
                 <Section title="Siapa yang memproses datamu">
                     <p>
                         Data tidak dijual dan tidak dipakai untuk iklan. Pihak
-                        lain yang ikut memproses hanya Google (untuk login dan
-                        asisten cetak, dan Cari pakai AI), layanan pengiriman
+                        lain yang ikut memproses hanya Google (untuk login,
+                        Asisten Cetak, dan Cari pakai AI), layanan pengiriman
                         email, dan server tempat CariPrint berjalan.
                     </p>
                 </Section>
@@ -118,7 +119,7 @@ export default function Privacy() {
                         >
                             formulir Hubungi kami
                         </Link>
-                        . Kami membalas lewat email.
+                        . Kami akan membalas lewat email.
                     </p>
                 </Section>
 

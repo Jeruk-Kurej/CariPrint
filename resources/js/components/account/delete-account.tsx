@@ -33,7 +33,7 @@ export function DeleteAccount({ email }: { email: string }) {
             <SectionHeading id="hapus-akun">Hapus akun</SectionHeading>
             <p className="text-muted-foreground">
                 Akunmu dan semua usulan tempat yang kamu kirim dari email ini
-                terhapus permanen dan tidak bisa dikembalikan.
+                akan terhapus permanen dan tidak bisa dikembalikan.
             </p>
 
             <Dialog onOpenChange={() => setTyped('')}>
@@ -49,7 +49,7 @@ export function DeleteAccount({ email }: { email: string }) {
                 <DialogContent>
                     <DialogTitle>Yakin mau menghapus akunmu?</DialogTitle>
                     <DialogDescription>
-                        Akun dan semua usulan tempatmu ikut terhapus permanen.
+                        Akun dan semua usulan tempatmu akan terhapus permanen.
                         Ketik emailmu ({email}) untuk melanjutkan.
                     </DialogDescription>
 

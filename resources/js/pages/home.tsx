@@ -10,7 +10,7 @@ export default function Home({ shops }: { shops: ShopSummary[] }) {
 
     return (
         <>
-            <Head title="Cari tempat printing di CitraLand" />
+            <Head title="Cari tempat print di CitraLand" />
             <main className="flex flex-col pb-4">
                 <HomeHero shops={shops} featured={featured} />
                 <FlyerBoard featured={featured} shops={rest} />

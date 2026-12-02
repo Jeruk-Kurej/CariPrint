@@ -12,7 +12,7 @@ import { email } from '@/routes/password';
 export default function ForgotPassword({ status }: { status?: string }) {
     return (
         <>
-            <Head title="Lupa kata sandi" />
+            <Head title="Lupa password" />
 
             {status && (
                 <div className="mb-4 text-center text-sm font-medium text-green-600">
@@ -47,7 +47,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                     {processing && (
                                         <LoaderCircle className="h-4 w-4 animate-spin" />
                                     )}
-                                    Kirim tautan atur ulang
+                                    Kirim link reset password
                                 </Button>
                             </div>
                         </>
@@ -55,7 +55,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 </Form>
 
                 <div className="space-x-1 text-center text-sm text-muted-foreground">
-                    <span>Atau, kembali ke</span>
+                    <span>Kembali ke</span>
                     <TextLink href={login()}>halaman masuk</TextLink>
                 </div>
             </div>
@@ -64,6 +64,6 @@ export default function ForgotPassword({ status }: { status?: string }) {
 }
 
 ForgotPassword.layout = {
-    title: 'Lupa kata sandi',
-    description: 'Masukkan emailmu untuk menerima tautan atur ulang kata sandi',
+    title: 'Lupa password',
+    description: 'Masukkan emailmu untuk dapat link reset password',
 };

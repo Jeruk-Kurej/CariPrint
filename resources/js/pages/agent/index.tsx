@@ -129,7 +129,7 @@ export default function AgentIndex({
                         }
                     >
                         {processing && <Spinner />}
-                        {processing ? 'Menghitung biaya' : 'Hitung biaya'}
+                        {processing ? 'Menghitung biaya...' : 'Hitung biaya'}
                     </Button>
                     <QuotaNote quota={quota} />
                     {location.status !== 'granted' && (
@@ -165,10 +165,10 @@ export default function AgentIndex({
                         </h2>
                         <EstimateList estimates={estimates} />
                         <p className="text-sm text-muted-foreground">
-                            Perkiraan ini dari daftar harga yang tersimpan, jadi
-                            bisa berbeda saat kamu cek langsung di tempatnya.{' '}
+                            Perkiraan ini berdasarkan daftar harga yang tercatat
+                            dan bisa berbeda di lokasi.{' '}
                             {estimates.some((shop) => shop.distanceKm !== null)
-                                ? 'Jaraknya garis lurus dari lokasimu, dan lokasimu tidak disimpan.'
+                                ? 'Jarak dihitung secara garis lurus, dan lokasimu tidak kami simpan.'
                                 : 'Izinkan lokasi di browser, lalu hitung lagi untuk melihat jarak tiap tempat.'}
                         </p>
                         {shopsWithoutPrices > 0 && (

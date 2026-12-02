@@ -66,14 +66,14 @@ export default function Login({ status, canResetPassword }: Props) {
 
                             <div className="grid gap-2">
                                 <div className="flex items-center">
-                                    <Label htmlFor="password">Kata sandi</Label>
+                                    <Label htmlFor="password">Password</Label>
                                     {canResetPassword && (
                                         <TextLink
                                             href={request()}
                                             className="ml-auto text-sm"
                                             tabIndex={5}
                                         >
-                                            Lupa kata sandi?
+                                            Lupa password?
                                         </TextLink>
                                     )}
                                 </div>
@@ -83,7 +83,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                     required
                                     tabIndex={2}
                                     autoComplete="current-password"
-                                    placeholder="Kata sandi"
+                                    placeholder="Password"
                                 />
                                 <InputError message={errors.password} />
                             </div>
@@ -94,7 +94,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                     name="remember"
                                     tabIndex={3}
                                 />
-                                <Label htmlFor="remember">Ingat saya</Label>
+                                <Label htmlFor="remember">Tetap masuk</Label>
                             </div>
 
                             <Button
@@ -124,5 +124,5 @@ export default function Login({ status, canResetPassword }: Props) {
 Login.layout = {
     title: 'Masuk ke CariPrint',
     description:
-        'Masuk dengan akun Google untuk mengusulkan tempat. Admin masuk dengan email dan kata sandi.',
+        'Masuk dengan akun Google untuk mengusulkan tempat. Admin masuk dengan email dan password.',
 };

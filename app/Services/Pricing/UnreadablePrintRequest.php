@@ -11,7 +11,7 @@ class UnreadablePrintRequest extends RuntimeException
 {
     public static function assistantUnavailable(): self
     {
-        return new self('Asisten belum bisa dipakai saat ini. Coba lagi beberapa menit lagi.');
+        return new self('Asisten cetak sedang tidak bisa dipakai. Coba beberapa menit lagi.');
     }
 
     /**
@@ -34,7 +34,7 @@ class UnreadablePrintRequest extends RuntimeException
     {
         $total = number_format($totalPages, 0, ',', '.');
 
-        return new self("Dokumenmu {$total} halaman, tetapi permintaanmu menyebut halaman di luar itu. Periksa lagi nomor halamannya.");
+        return new self("Dokumenmu hanya {$total} halaman, tapi nomor halaman yang kamu tulis melebihi jumlah itu. Cek lagi nomor halamannya ya.");
     }
 
     public static function overLimit(int $maxPages): self

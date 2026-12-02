@@ -32,7 +32,7 @@ class StoreReportRequest extends FormRequest
     {
         return [
             'category.required' => 'Pilih jenis masalahnya dulu.',
-            'category.enum' => 'Jenis masalah yang kamu pilih tidak dikenal.',
+            'category.enum' => 'Jenis masalah tidak valid.',
             'message.required' => 'Tulis pesannya dulu.',
             'message.min' => 'Ceritakan sedikit lebih jelas, minimal :min karakter.',
             'message.max' => 'Pesannya terlalu panjang, maksimal :max karakter.',

@@ -25,7 +25,7 @@ enum ReportCategory: string
             self::Hours => 'Jam buka salah',
             self::Closed => 'Sudah tutup permanen',
             self::Phone => 'Nomor WhatsApp salah',
-            self::Price => 'Harga tidak cocok',
+            self::Price => 'Harga tidak sesuai',
             self::Location => 'Alamat atau lokasi salah',
             self::Other => 'Lainnya',
         };

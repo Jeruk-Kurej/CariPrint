@@ -55,7 +55,7 @@ function PageJump({
                 type="submit"
                 className="min-h-11 rounded-full border-2 border-foreground/15 bg-card px-4 font-semibold transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
-                Buka
+                OK
             </button>
         </form>
     );

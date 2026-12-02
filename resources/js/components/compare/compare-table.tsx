@@ -94,7 +94,7 @@ export function CompareTable({
                                     scope="col"
                                     className="sticky left-0 z-10 min-w-28 bg-muted px-3 py-3 font-medium text-muted-foreground md:min-w-56 md:px-4"
                                 >
-                                    Tempat printing ({shopIndices.length})
+                                    Tempat print ({shopIndices.length})
                                 </th>
                                 {rows.map((row) => (
                                     <th

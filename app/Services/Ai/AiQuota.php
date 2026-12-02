@@ -50,12 +50,12 @@ class AiQuota
         $limit = $this->limit($request);
 
         if ($request->user() !== null) {
-            return "Jatah asisten hari ini habis ({$limit} permintaan per hari). Coba lagi besok.";
+            return "Kuota AI hari ini sudah habis ({$limit} kali per hari). Coba lagi besok.";
         }
 
         $userLimit = config('cariprint.ai.quota.user');
 
-        return "Jatah asisten hari ini habis ({$limit} permintaan per hari). Masuk dengan Google untuk mendapat {$userLimit} per hari, atau coba lagi besok.";
+        return "Kuota AI hari ini sudah habis ({$limit} kali per hari). Masuk dengan Google untuk dapat {$userLimit} kali per hari, atau coba lagi besok.";
     }
 
     /**

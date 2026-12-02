@@ -13,13 +13,13 @@ export default function About() {
                 <PageHeader
                     divided
                     title="Tentang CariPrint"
-                    intro="Website untuk mahasiswa di sekitar CitraLand Surabaya yang ingin tahu tempat printing mana yang buka, berapa harganya, dan seberapa jauh."
+                    intro="Website untuk mahasiswa di sekitar CitraLand Surabaya yang ingin tahu tempat print mana yang buka, berapa harganya, dan seberapa jauh."
                 />
 
                 <Section title="Kenapa dibuat">
                     <p>
                         Sebelum kelas, mahasiswa sering berkeliling dari satu
-                        tempat printing ke tempat lain untuk mencari yang masih
+                        tempat print ke tempat lain untuk mencari yang masih
                         buka dan harganya cocok. CariPrint mengumpulkan
                         informasinya di satu website, jadi kamu bisa memutuskan
                         dari HP sebelum berangkat.
@@ -29,12 +29,14 @@ export default function About() {
                 <Section title="Yang bisa dan tidak bisa dilakukan CariPrint">
                     <p>
                         CariPrint hanya mempertemukan kamu dengan tempat print.
-                        Pesan dan bayarnya langsung ke tempatnya lewat WhatsApp.
+                        Pesan dan bayarnya langsung di tempat print lewat
+                        WhatsApp.
                     </p>
                     <p>
                         Kamu bisa mencari tempat, membandingkan harga, dan
-                        memakai asisten cetak tanpa login. Login dengan Google
-                        hanya perlu kalau kamu mau mengusulkan tempat baru.
+                        memakai asisten cetak tanpa login. Masuk dengan Google
+                        hanya perlu kalau kamu mau mengusulkan tempat baru,
+                        melaporkan data salah, atau dapat kuota AI lebih banyak.
                     </p>
                 </Section>
 
@@ -51,8 +53,8 @@ export default function About() {
 
                 <Section title="Dibangun dengan">
                     <p>
-                        Laravel dan React untuk aplikasinya, serta peta Leaflet
-                        dengan gambar peta dari Esri.
+                        Laravel dan React untuk aplikasinya, serta peta dari
+                        Leaflet dan Esri.
                     </p>
                 </Section>
 
