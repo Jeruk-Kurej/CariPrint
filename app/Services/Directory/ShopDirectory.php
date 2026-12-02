@@ -103,7 +103,7 @@ class ShopDirectory
                 'note' => $p->note,
                 'startsFrom' => $p->is_starting_price,
             ])->values(),
-            'updatedAt' => $shop->updated_at?->locale('id')->translatedFormat('d M Y'),
+            'updatedAt' => $shop->updated_at?->translatedFormat('d M Y'),
         ];
     }
 }
