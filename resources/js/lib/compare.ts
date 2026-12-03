@@ -1,4 +1,4 @@
-import { colorLabel, serviceLabel } from '@/lib/labels';
+import { colorLabel } from '@/lib/labels';
 
 export type PriceMark = {
     note: string | null;
@@ -72,26 +72,4 @@ export function cheapestForVisible(
             .filter((item) => item.price === lowest)
             .map((item) => item.index),
     );
-}
-
-/** Catatan harga dikumpulkan per tempat, supaya nama tempatnya cukup ditulis sekali. */
-export function priceNotes(
-    rows: CompareRow[],
-    shops: { id: number; name: string }[],
-    shopIndices: number[],
-): { id: number; name: string; notes: { key: string; text: string }[] }[] {
-    return shopIndices.flatMap((shopIndex) => {
-        const notes = rows.flatMap((row) => {
-            const note = row.marks[shopIndex]?.note;
-            const label = [serviceLabel(row.service), rowDetail(row)]
-                .filter(Boolean)
-                .join(' ');
-
-            return note
-                ? [{ key: rowKey(row), text: `${label}: ${note}` }]
-                : [];
-        });
-
-        return notes.length > 0 ? [{ ...shops[shopIndex], notes }] : [];
-    });
 }
