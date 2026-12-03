@@ -123,7 +123,8 @@ export function ColorCheckPanel({ pdf }: { pdf: PdfAttachmentState }) {
             {savings !== null && savings.saving > 0 && (
                 <p className="rounded-md bg-note-mint px-3 py-2 font-semibold">
                     Hemat {formatRupiah(savings.saving)} di {savings.shop}{' '}
-                    dibanding print warna semua (per 1 rangkap A4).
+                    dibanding print warna semua (per 1 rangkap A4
+                    {savings.estimated && ', harga perkiraan'}).
                 </p>
             )}
         </div>

@@ -46,6 +46,7 @@ export type ShopDetail = {
     openingHours: Record<string, { open: string; close: string }[]>;
     services: string[];
     startingPrice: number | null;
+    startingPriceSource: 'verified' | 'estimated' | null;
     prices: ShopPrice[];
     updatedAt: string | null;
 };

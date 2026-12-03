@@ -10,9 +10,15 @@ export type { Estimate };
 
 type EstimateSort = 'price' | 'distance';
 
+/** Total perkiraan selalu di bawah total yang terverifikasi, semurah apa pun. */
+function verifiedFirst(compare: (a: Estimate, b: Estimate) => number) {
+    return (a: Estimate, b: Estimate) =>
+        Number(a.isEstimated) - Number(b.isEstimated) || compare(a, b);
+}
+
 const comparators: Record<EstimateSort, (a: Estimate, b: Estimate) => number> =
     {
-        price: ascendingWithMissingLast((shop) => shop.total),
+        price: verifiedFirst(ascendingWithMissingLast((shop) => shop.total)),
         distance: ascendingWithMissingLast((shop) => shop.distanceKm),
     };
 

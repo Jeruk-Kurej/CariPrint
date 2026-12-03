@@ -93,6 +93,7 @@ class ShopDirectory
             'openingHours' => $shop->opening_hours,
             'services' => $shop->services->map(fn ($service) => $service->name)->values(),
             'startingPrice' => $this->printStartingPrice($shop),
+            'startingPriceSource' => $this->printPrices->byChoice($shop)['any_any']['source'] ?? null,
             'prices' => $shop->priceLists->map(fn (PriceList $p) => [
                 'service' => $p->service->name,
                 'paperSize' => $p->paper_size?->value,

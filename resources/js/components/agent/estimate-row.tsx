@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { Clock, MapPin, MessageCircle } from 'lucide-react';
 import { OpenStatusBadge } from '@/components/directory/open-status-badge';
+import { PriceSourceBadge } from '@/components/directory/price-source-badge';
 import { formatDistance, formatRupiah } from '@/lib/format';
 import { serviceLabel } from '@/lib/labels';
 import { whatsappUrl } from '@/lib/whatsapp';
@@ -15,6 +16,7 @@ export type Estimate = {
     distanceKm: number | null;
     total: number | null;
     isMinimum: boolean;
+    isEstimated: boolean;
     missing: string[];
     cheapest: boolean;
     whatsapp: string | null;
@@ -87,6 +89,9 @@ export function EstimateRow({ shop }: { shop: Estimate }) {
                         )}
                         {formatRupiah(shop.total)}
                     </span>
+                )}
+                {shop.total !== null && shop.isEstimated && (
+                    <PriceSourceBadge source="estimated" />
                 )}
                 {shop.whatsapp && shop.whatsappMessage && (
                     <a

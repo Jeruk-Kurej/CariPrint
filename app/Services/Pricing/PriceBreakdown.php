@@ -25,6 +25,12 @@ readonly class PriceBreakdown
         return array_any($this->lines, fn (PriceLine $line) => $line->startsFrom);
     }
 
+    /** True when any line comes from a price nobody has confirmed. */
+    public function isEstimated(): bool
+    {
+        return array_any($this->lines, fn (PriceLine $line) => $line->estimated);
+    }
+
     public function total(): ?int
     {
         return $this->isAvailable()

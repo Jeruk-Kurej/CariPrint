@@ -28,7 +28,14 @@ test('a shop page previews its own name, starting price, and address', function 
     $this->get("/shops/{$shop->slug}")
         ->assertOk()
         ->assertSee('<meta property="og:title" content="Print Sejahtera - '.config('app.name').'">', false)
-        ->assertSee('Print mulai dari Rp 1.500. Ruko Taman Gapura A-5, CitraLand. Cek jam buka, daftar harga, dan rutenya.', false);
+        ->assertSee('Print mulai dari Rp 1.500 (perkiraan). Ruko Taman Gapura A-5, CitraLand. Cek jam buka, daftar harga, dan rutenya.', false);
+});
+
+test('a verified starting price is previewed without the estimate label', function () {
+    $shop = Shop::factory()->create(['address' => 'Jl. Contoh 2']);
+    PriceList::factory()->for($shop)->verified()->create(['price' => 700]);
+
+    $this->get("/shops/{$shop->slug}")->assertSee('Print mulai dari Rp 700. Jl. Contoh 2.', false);
 });
 
 test('a shop without a print price leaves the price out of its preview', function () {

@@ -12,9 +12,9 @@ test('compare page lines up prices and flags the cheapest shop', function () {
     $print = ['service' => ShopService::Print, 'paper_size' => PaperSize::A4, 'color_mode' => ColorMode::BlackWhite, 'unit' => PriceUnit::Page];
 
     $alfa = Shop::factory()->create(['name' => 'Alfa Print']);
-    PriceList::factory()->for($alfa)->create([...$print, 'price' => 500]);
+    PriceList::factory()->for($alfa)->verified()->create([...$print, 'price' => 500]);
     $beta = Shop::factory()->create(['name' => 'Beta Print']);
-    PriceList::factory()->for($beta)->create([...$print, 'price' => 300]);
+    PriceList::factory()->for($beta)->verified()->create([...$print, 'price' => 300]);
 
     $this->get('/bandingkan')
         ->assertOk()
@@ -49,4 +49,13 @@ test('compare page lists only shops that have prices and says how many do not', 
         ->where('shops.0.name', 'Ada Harga')
         ->where('shops.0.address', 'Jl. Ngagel 1')
         ->where('withoutPrices', 2));
+});
+
+test('compare page lists shops with verified prices before shops with only estimates', function () {
+    PriceList::factory()->for(Shop::factory()->create(['name' => 'Alfa Print']))->create();
+    PriceList::factory()->for(Shop::factory()->create(['name' => 'Zeta Print']))->verified()->create();
+
+    $this->get('/bandingkan')->assertInertia(fn (Assert $page) => $page
+        ->where('shops.0.name', 'Zeta Print')
+        ->where('shops.1.name', 'Alfa Print'));
 });

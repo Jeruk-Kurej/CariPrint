@@ -30,7 +30,7 @@ class ShopEstimates
     }
 
     /**
-     * Cheapest first; shops that cannot price the request go last. Coordinates are used for this one
+     * Verified totals first, then estimated ones, each cheapest first; shops that cannot price the request go last. Coordinates are used for this one
      * calculation only and are never stored or logged.
      *
      * @param  array{0: float, 1: float}|null  $coordinates
@@ -56,6 +56,7 @@ class ShopEstimates
                         : round($this->distance->kilometers($coordinates[0], $coordinates[1], $shop->latitude, $shop->longitude), 2),
                     'total' => $total,
                     'isMinimum' => $breakdown->isMinimum(),
+                    'isEstimated' => $breakdown->isEstimated(),
                     'whatsapp' => $shop->whatsapp,
                     'whatsappMessage' => $total === null || $shop->whatsapp === null
                         ? null
@@ -63,14 +64,15 @@ class ShopEstimates
                     'missing' => $breakdown->missing,
                 ];
             })
-            ->sortBy(fn (array $row) => $row['total'] ?? PHP_INT_MAX)
+            ->sortBy(fn (array $row) => [$row['total'] === null, $row['isEstimated'], $row['total']])
             ->values();
 
-        // A minimum ("mulai") total could still grow, so it never decides which shop is cheapest.
-        $lowest = $rows->reject(fn (array $row) => $row['total'] === null || $row['isMinimum'])->pluck('total')->min();
+        // A minimum ("mulai") total could still grow and an estimated one is unconfirmed, so neither is called cheapest.
+        $comparable = fn (array $row) => $row['total'] !== null && ! $row['isMinimum'] && ! $row['isEstimated'];
+        $lowest = $rows->filter($comparable)->pluck('total')->min();
 
         /** @var Collection<int, array<string, mixed>> $flagged */
-        $flagged = $rows->map(fn (array $row) => [...$row, 'cheapest' => $row['total'] !== null && ! $row['isMinimum'] && $row['total'] === $lowest]);
+        $flagged = $rows->map(fn (array $row) => [...$row, 'cheapest' => $comparable($row) && $row['total'] === $lowest]);
 
         return $flagged;
     }

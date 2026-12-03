@@ -1,10 +1,21 @@
 import { Link } from '@inertiajs/react';
+import { useState } from 'react';
+import { PriceCell } from '@/components/compare/price-cell';
 import { OpenStatusBadge } from '@/components/directory/open-status-badge';
+import { Button } from '@/components/ui/button';
 import { useScrollHint } from '@/hooks/use-scroll-hint';
-import { formatRupiah } from '@/lib/format';
-import { colorLabel, serviceLabel, unitLabel } from '@/lib/labels';
+import {
+    cheapestForVisible,
+    priceFootnotes,
+    rowDetail,
+    rowKey,
+} from '@/lib/compare';
+import type { CompareRow } from '@/lib/compare';
+import { serviceLabel } from '@/lib/labels';
 import { show } from '@/routes/directory';
 import type { OpenState } from '@/types';
+
+const PAGE_SIZE = 50;
 
 export type CompareShop = {
     id: number;
@@ -14,62 +25,10 @@ export type CompareShop = {
     openState: OpenState;
 };
 
-export type PriceMark = {
-    note: string | null;
-    startsFrom: boolean;
-};
-
-export type CompareRow = {
-    service: string;
-    paperSize: string | null;
-    colorMode: string | null;
-    unit: string;
-    prices: (number | null)[];
-    marks: (PriceMark | null)[];
-    cheapest: number[];
-};
-
-function rowTitle(row: CompareRow): string {
-    return serviceLabel(row.service);
-}
-
-function rowDetail(row: CompareRow): string {
-    return [
-        row.paperSize?.toUpperCase(),
-        row.colorMode && colorLabel(row.colorMode),
-        unitLabel(row.unit),
-    ]
-        .filter(Boolean)
-        .join(' · ');
-}
-
-function cheapestForVisible(
-    row: CompareRow,
-    shopIndices: number[],
-): Set<number> {
-    const available = shopIndices
-        .map((index) => ({ index, price: row.prices[index] }))
-        .filter(
-            (item): item is { index: number; price: number } =>
-                item.price !== null && !row.marks[item.index]?.startsFrom,
-        );
-
-    if (available.length < 2) {
-        return new Set();
-    }
-
-    const lowest = Math.min(...available.map((item) => item.price));
-
-    return new Set(
-        available
-            .filter((item) => item.price === lowest)
-            .map((item) => item.index),
-    );
-}
-
 /**
  * Satu baris per tempat printing, satu kolom per layanan. Dengan orientasi ini,
  * penambahan tempat baru selalu memanjang ke bawah, bukan melebar ke kanan.
+ * Barisnya dimunculkan bertahap supaya ratusan tempat tetap ringan di HP.
  * Kalau kolomnya tidak muat, tabel bisa digeser dan ada petunjuk di tepi kanan serta di bawah tabel.
  */
 export function CompareTable({
@@ -82,23 +41,12 @@ export function CompareTable({
     rows: CompareRow[];
 }) {
     const scroll = useScrollHint<HTMLDivElement>();
+    const [limit, setLimit] = useState(PAGE_SIZE);
+    const shownIndices = shopIndices.slice(0, limit);
     const cheapestByRow = rows.map((row) =>
         cheapestForVisible(row, shopIndices),
     );
-    const footnotes = rows.flatMap((row) =>
-        shopIndices.flatMap((shopIndex) => {
-            const note = row.marks[shopIndex]?.note;
-
-            return note
-                ? [
-                      {
-                          key: `${shopIndex}-${row.service}-${row.paperSize}-${row.colorMode}-${row.unit}`,
-                          text: `${shops[shopIndex].name}, ${serviceLabel(row.service).toLowerCase()}${rowDetail(row) ? ` (${rowDetail(row)})` : ''}: ${note}`,
-                      },
-                  ]
-                : [];
-        }),
-    );
+    const footnotes = priceFootnotes(rows, shops, shownIndices);
 
     return (
         <div className="flex flex-col gap-2">
@@ -118,12 +66,12 @@ export function CompareTable({
                                 </th>
                                 {rows.map((row) => (
                                     <th
-                                        key={`${row.service}-${row.paperSize}-${row.colorMode}-${row.unit}`}
+                                        key={rowKey(row)}
                                         scope="col"
                                         className="min-w-24 px-3 py-3 text-left font-normal md:min-w-36 md:px-4 md:whitespace-nowrap"
                                     >
                                         <p className="font-display font-semibold text-foreground">
-                                            {rowTitle(row)}
+                                            {serviceLabel(row.service)}
                                         </p>
                                         <p className="text-xs text-muted-foreground">
                                             {rowDetail(row)}
@@ -133,7 +81,7 @@ export function CompareTable({
                             </tr>
                         </thead>
                         <tbody>
-                            {shopIndices.map((shopIndex) => {
+                            {shownIndices.map((shopIndex) => {
                                 const shop = shops[shopIndex];
 
                                 return (
@@ -161,59 +109,22 @@ export function CompareTable({
                                                 />
                                             </div>
                                         </th>
-                                        {rows.map((row, rowIndex) => {
-                                            const price = row.prices[shopIndex];
-                                            const mark = row.marks[shopIndex];
-                                            const isCheapest =
-                                                cheapestByRow[rowIndex].has(
-                                                    shopIndex,
-                                                );
-
-                                            return (
-                                                <td
-                                                    key={`${row.service}-${row.paperSize}-${row.colorMode}-${row.unit}`}
-                                                    className="px-3 py-3 text-left whitespace-nowrap tabular-nums md:px-4"
-                                                >
-                                                    {price === null ? (
-                                                        <span className="text-muted-foreground">
-                                                            –
-                                                        </span>
-                                                    ) : (
-                                                        <span
-                                                            className={`inline-block rounded-sm px-1.5 font-display text-lg font-bold ${isCheapest ? 'bg-highlight text-highlight-foreground' : ''}`}
-                                                        >
-                                                            {mark?.startsFrom && (
-                                                                <span className="mr-1 text-xs font-normal text-muted-foreground">
-                                                                    mulai
-                                                                </span>
-                                                            )}
-                                                            {formatRupiah(
-                                                                price,
-                                                            )}
-                                                            {mark?.note && (
-                                                                <span
-                                                                    aria-hidden
-                                                                >
-                                                                    *
-                                                                </span>
-                                                            )}
-                                                            {mark?.note && (
-                                                                <span className="sr-only">
-                                                                    , catatan:{' '}
-                                                                    {mark.note}
-                                                                </span>
-                                                            )}
-                                                            {isCheapest && (
-                                                                <span className="sr-only">
-                                                                    , paling
-                                                                    murah
-                                                                </span>
-                                                            )}
-                                                        </span>
-                                                    )}
-                                                </td>
-                                            );
-                                        })}
+                                        {rows.map((row, rowIndex) => (
+                                            <td
+                                                key={rowKey(row)}
+                                                className="px-3 py-3 text-left whitespace-nowrap tabular-nums md:px-4"
+                                            >
+                                                <PriceCell
+                                                    price={
+                                                        row.prices[shopIndex]
+                                                    }
+                                                    mark={row.marks[shopIndex]}
+                                                    cheapest={cheapestByRow[
+                                                        rowIndex
+                                                    ].has(shopIndex)}
+                                                />
+                                            </td>
+                                        ))}
                                     </tr>
                                 );
                             })}
@@ -227,6 +138,17 @@ export function CompareTable({
                     />
                 )}
             </div>
+            {shownIndices.length < shopIndices.length && (
+                <Button
+                    type="button"
+                    variant="outline"
+                    className="min-h-11 self-center"
+                    onClick={() => setLimit(limit + PAGE_SIZE)}
+                >
+                    Tampilkan lebih banyak (
+                    {shopIndices.length - shownIndices.length} lagi)
+                </Button>
+            )}
             {footnotes.length > 0 && (
                 <ul className="flex flex-col gap-0.5 text-sm text-muted-foreground">
                     {footnotes.map((footnote) => (
