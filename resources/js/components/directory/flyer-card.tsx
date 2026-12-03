@@ -5,10 +5,10 @@ import { FlyerPrice } from '@/components/directory/flyer-price';
 import { Tag } from '@/components/tag';
 import { OpenStatusBadge } from '@/components/directory/open-status-badge';
 import { formatDistance } from '@/lib/format';
-import { serviceLabel } from '@/lib/labels';
 import { directionsUrl } from '@/lib/maps';
 import { anyPrice } from '@/lib/price-choice';
 import type { PriceChoice } from '@/lib/price-choice';
+import { offeredServiceGroups, serviceGroups } from '@/lib/shop-filter';
 import { whatsappUrl } from '@/lib/whatsapp';
 import { show } from '@/routes/directory';
 import type { ShopSummary } from '@/types';
@@ -74,10 +74,10 @@ export function FlyerCard({
                     )}
                 </div>
                 <ul className="flex flex-wrap gap-1.5">
-                    {shop.services.slice(0, 3).map((service) => (
-                        <li key={service}>
+                    {offeredServiceGroups([shop]).map((group) => (
+                        <li key={group}>
                             <Tag tone="paper" size="sm">
-                                {serviceLabel(service)}
+                                {serviceGroups[group].label}
                             </Tag>
                         </li>
                     ))}
