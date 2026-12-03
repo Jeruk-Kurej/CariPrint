@@ -12,7 +12,6 @@ use App\Services\Shops\OpeningStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 
 /**
  * Lines up every shop's price for the same service so students can compare them. The cheapest cell per row is
@@ -59,7 +58,7 @@ class PriceComparison
 
                 if ($current === null || $price->price < $current) {
                     $rows[$key]['prices'][$column] = $price->price;
-                    $note = $this->shortNote($price);
+                    $note = $price->displayNote();
                     $rows[$key]['marks'][$column] = $note === null && ! $price->is_starting_price
                         ? null
                         : ['note' => $note, 'startsFrom' => (bool) $price->is_starting_price];
@@ -107,20 +106,6 @@ class PriceComparison
         $lowest = min($available);
 
         return array_keys(array_filter($available, fn (int $price) => $price === $lowest));
-    }
-
-    /**
-     * The table already writes "mulai" before a starting price, so the note does not say it a second time.
-     */
-    private function shortNote(PriceList $price): ?string
-    {
-        if ($price->note === null || ! $price->is_starting_price) {
-            return $price->note;
-        }
-
-        $rest = trim(Str::replaceStart('Harga mulai dari.', '', $price->note));
-
-        return $rest === '' ? null : $rest;
     }
 
     private function key(PriceList $price): string

@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * Price of one service at one shop, stored as whole Rupiah.
@@ -69,5 +70,20 @@ class PriceList extends Model
     public function isEstimated(): bool
     {
         return $this->source === PriceSource::Estimated;
+    }
+
+    /**
+     * The note as students read it: pages already write "mulai" before a starting price, so the note does not say it
+     * a second time.
+     */
+    public function displayNote(): ?string
+    {
+        if ($this->note === null || ! $this->is_starting_price) {
+            return $this->note;
+        }
+
+        $rest = trim(Str::replaceStart('Harga mulai dari.', '', $this->note));
+
+        return $rest === '' ? null : $rest;
     }
 }
