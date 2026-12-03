@@ -74,3 +74,12 @@ test('the starting price comes from verified prices even when an estimate is che
     $this->get('/tempat')
         ->assertInertia(fn (Assert $page) => $page->where('shops.0.startingPrice', 1000));
 });
+
+test('a starting price note on the detail page does not repeat that it is a starting price', function () {
+    $shop = Shop::factory()->create();
+    PriceList::factory()->for($shop)->verified()->create(['is_starting_price' => true, 'note' => 'Harga mulai dari.']);
+
+    $this->get("/shops/{$shop->slug}")->assertInertia(fn (Assert $page) => $page
+        ->where('shop.prices.0.note', null)
+        ->where('shop.prices.0.startsFrom', true));
+});

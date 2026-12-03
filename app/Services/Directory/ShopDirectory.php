@@ -95,7 +95,7 @@ class ShopDirectory
                 'price' => $p->price,
                 'unit' => $p->unit->value,
                 'source' => $p->source->value,
-                'note' => $p->note,
+                'note' => $p->displayNote(),
                 'startsFrom' => $p->is_starting_price,
             ])->values(),
             'updatedAt' => $shop->updated_at?->translatedFormat('d M Y'),
