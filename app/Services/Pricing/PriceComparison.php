@@ -4,11 +4,13 @@ namespace App\Services\Pricing;
 
 use App\Enums\ColorMode;
 use App\Enums\PaperSize;
+use App\Enums\PriceSource;
 use App\Enums\ShopService;
 use App\Models\PriceList;
 use App\Models\Shop;
 use App\Services\Shops\OpeningStatus;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
@@ -22,24 +24,24 @@ class PriceComparison
     ) {}
 
     /**
-     * Only shops with a price list are lined up: a column of dashes would bury the shops that can be compared.
-     * Shops with at least one verified price come first, so estimates never bury the surveyed ones. How many
-     * published shops have no prices yet is returned too, so the page can say so.
+     * Only shops with a verified price are lined up: estimates are not worth comparing and a column of dashes would
+     * bury the shops that can be. How many published shops are left out is returned too, so the page can say so.
      *
-     * @return array{shops: array<int, array{id: int, name: string, address: string, slug: string, openState: string, estimatedOnly: bool}>, rows: list<array<string, mixed>>, withoutPrices: int}
+     * @return array{shops: array<int, array{id: int, name: string, address: string, slug: string, openState: string}>, rows: list<array<string, mixed>>, withoutVerifiedPrices: int}
      */
     public function forAllShops(): array
     {
+        $verified = fn (Builder $prices) => $prices->where('source', PriceSource::Verified);
+
         return [
-            ...$this->build(Shop::published()->has('priceLists')->with('priceLists')->orderBy('name')->get()
-                ->sortBy(fn (Shop $shop): bool => $this->hasOnlyEstimates($shop))),
-            'withoutPrices' => Shop::published()->doesntHave('priceLists')->count(),
+            ...$this->build(Shop::published()->whereHas('priceLists', $verified)->with('priceLists')->orderBy('name')->get()),
+            'withoutVerifiedPrices' => Shop::published()->whereDoesntHave('priceLists', $verified)->count(),
         ];
     }
 
     /**
      * @param  Collection<int, Shop>  $shops
-     * @return array{shops: array<int, array{id: int, name: string, address: string, slug: string, openState: string, estimatedOnly: bool}>, rows: list<array<string, mixed>>}
+     * @return array{shops: array<int, array{id: int, name: string, address: string, slug: string, openState: string}>, rows: list<array<string, mixed>>}
      */
     public function build(Collection $shops): array
     {
@@ -48,7 +50,7 @@ class PriceComparison
         $rows = [];
 
         foreach ($shops as $column => $shop) {
-            foreach ($shop->priceLists as $price) {
+            foreach ($shop->priceLists->reject(fn (PriceList $price) => $price->isEstimated()) as $price) {
                 $key = $this->key($price);
                 $rows[$key] ??= ['price' => $price, 'prices' => array_fill(0, $shops->count(), null), 'marks' => array_fill(0, $shops->count(), null)];
 
@@ -56,9 +58,9 @@ class PriceComparison
 
                 if ($current === null || $price->price < $current) {
                     $rows[$key]['prices'][$column] = $price->price;
-                    $rows[$key]['marks'][$column] = $price->note === null && ! $price->is_starting_price && ! $price->isEstimated()
+                    $rows[$key]['marks'][$column] = $price->note === null && ! $price->is_starting_price
                         ? null
-                        : ['note' => $price->note, 'startsFrom' => (bool) $price->is_starting_price, 'estimated' => $price->isEstimated()];
+                        : ['note' => $price->note, 'startsFrom' => (bool) $price->is_starting_price];
                 }
             }
         }
@@ -72,7 +74,6 @@ class PriceComparison
                 'address' => $shop->address,
                 'slug' => $shop->slug,
                 'openState' => $this->openingStatus->evaluate($shop->opening_hours ?? [], $now)->state->value,
-                'estimatedOnly' => $this->hasOnlyEstimates($shop),
             ])->all(),
             'rows' => array_map(fn (array $row) => [
                 'service' => $row['price']->service->name,
@@ -86,22 +87,16 @@ class PriceComparison
         ];
     }
 
-    private function hasOnlyEstimates(Shop $shop): bool
-    {
-        return $shop->priceLists->isNotEmpty() && $shop->priceLists->every(fn (PriceList $price) => $price->isEstimated());
-    }
-
     /**
-     * A "starts from" price is only a lower bound and an estimate is not a confirmed price, so neither can be the
-     * cheapest nor hide a real price.
+     * A "starts from" price is only a lower bound, so it can neither be the cheapest nor hide a real price.
      *
      * @param  array<int, int|null>  $prices
-     * @param  array<int, array{note: string|null, startsFrom: bool, estimated: bool}|null>  $marks
+     * @param  array<int, array{note: string|null, startsFrom: bool}|null>  $marks
      * @return list<int>
      */
     private function cheapestColumns(array $prices, array $marks): array
     {
-        $available = array_filter($prices, fn (?int $price, int $column) => $price !== null && ! ($marks[$column]['startsFrom'] ?? false) && ! ($marks[$column]['estimated'] ?? false), ARRAY_FILTER_USE_BOTH);
+        $available = array_filter($prices, fn (?int $price, int $column) => $price !== null && ! ($marks[$column]['startsFrom'] ?? false), ARRAY_FILTER_USE_BOTH);
 
         if (count($available) < 2) {
             return [];

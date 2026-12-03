@@ -8,10 +8,6 @@ export function CompareLegend() {
                 </span>{' '}
                 termurah
             </li>
-            <li>
-                <span className="font-semibold text-price-estimated">≈</span>{' '}
-                perkiraan, belum dicek
-            </li>
             <li>* ada catatan</li>
             <li>Tanpa label status = buka</li>
         </ul>

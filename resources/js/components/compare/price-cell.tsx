@@ -1,7 +1,6 @@
 import { formatRupiah } from '@/lib/format';
 import type { PriceMark } from '@/lib/compare';
 
-/** Harga terverifikasi tampil tebal. Harga perkiraan lebih redup dan diawali tanda ≈. */
 export function PriceCell({
     price,
     mark,
@@ -15,26 +14,14 @@ export function PriceCell({
         return <span className="text-muted-foreground">–</span>;
     }
 
-    const tone = mark?.estimated
-        ? 'font-medium text-price-estimated'
-        : 'font-bold';
-
     return (
         <span
-            className={`inline-block rounded-sm px-1.5 font-display text-lg ${tone} ${cheapest ? 'bg-highlight text-highlight-foreground' : ''}`}
+            className={`inline-block rounded-sm px-1.5 font-display text-lg font-bold ${cheapest ? 'bg-highlight text-highlight-foreground' : ''}`}
         >
             {mark?.startsFrom && (
                 <span className="mr-1 text-xs font-normal text-muted-foreground">
                     mulai
                 </span>
-            )}
-            {mark?.estimated && (
-                <>
-                    <span aria-hidden className="mr-0.5">
-                        ≈
-                    </span>
-                    <span className="sr-only">perkiraan </span>
-                </>
             )}
             {formatRupiah(price)}
             {mark?.note && (

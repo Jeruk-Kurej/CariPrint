@@ -3,7 +3,6 @@ import { colorLabel, serviceLabel } from '@/lib/labels';
 export type PriceMark = {
     note: string | null;
     startsFrom: boolean;
-    estimated: boolean;
 };
 
 export type CompareRow = {
@@ -50,7 +49,7 @@ export function serviceGroups(
     return groups;
 }
 
-/** Harga "mulai" dan harga perkiraan belum pasti, jadi tidak pernah disebut paling murah. */
+/** Harga "mulai" belum pasti, jadi tidak pernah disebut paling murah. */
 export function cheapestForVisible(
     row: CompareRow,
     shopIndices: number[],
@@ -59,9 +58,7 @@ export function cheapestForVisible(
         .map((index) => ({ index, price: row.prices[index] }))
         .filter(
             (item): item is { index: number; price: number } =>
-                item.price !== null &&
-                !row.marks[item.index]?.startsFrom &&
-                !row.marks[item.index]?.estimated,
+                item.price !== null && !row.marks[item.index]?.startsFrom,
         );
 
     if (available.length < 2) {

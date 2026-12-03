@@ -13,7 +13,7 @@ beforeEach(function () {
     $this->draft = Shop::factory()->draft()->create(['name' => 'Print Draf']);
 
     foreach ([$this->live, $this->draft] as $shop) {
-        PriceList::factory()->for($shop)->create([
+        PriceList::factory()->for($shop)->verified()->create([
             'service' => ShopService::Print, 'paper_size' => PaperSize::A4, 'color_mode' => ColorMode::BlackWhite, 'price' => 500,
         ]);
     }

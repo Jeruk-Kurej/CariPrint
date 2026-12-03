@@ -1,7 +1,6 @@
 import { Link } from '@inertiajs/react';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { CompareLegend } from '@/components/compare/compare-legend';
-import { EstimateDivider } from '@/components/compare/estimate-divider';
 import { PriceCell } from '@/components/compare/price-cell';
 import { PriceNotes } from '@/components/compare/price-notes';
 import { OpenStatusBadge } from '@/components/directory/open-status-badge';
@@ -26,7 +25,6 @@ export type CompareShop = {
     address: string;
     slug: string;
     openState: OpenState;
-    estimatedOnly: boolean;
 };
 
 /**
@@ -47,9 +45,6 @@ export function CompareTable({
     const scroll = useScrollHint<HTMLDivElement>();
     const [limit, setLimit] = useState(PAGE_SIZE);
     const shownIndices = shopIndices.slice(0, limit);
-    const firstEstimated = shownIndices.find(
-        (index) => shops[index].estimatedOnly,
-    );
     const cheapestByRow = rows.map((row) =>
         cheapestForVisible(row, shopIndices),
     );
@@ -103,63 +98,52 @@ export function CompareTable({
                                 const shop = shops[shopIndex];
 
                                 return (
-                                    <Fragment key={shop.id}>
-                                        {shopIndex === firstEstimated && (
-                                            <EstimateDivider
-                                                columns={rows.length}
-                                            />
-                                        )}
-                                        <tr className="group border-t transition-colors hover:bg-secondary">
-                                            <th
-                                                scope="row"
-                                                className="sticky left-0 z-10 bg-card px-3 py-2 text-left font-normal transition-colors group-hover:bg-secondary md:px-4"
-                                            >
-                                                <div className="flex flex-col items-start gap-1">
-                                                    <Link
-                                                        href={
-                                                            show({
-                                                                shop: shop.slug,
-                                                            }).url
-                                                        }
-                                                        title={shop.name}
-                                                        className="flex min-h-11 max-w-56 items-center font-display font-semibold text-foreground hover:underline"
-                                                    >
-                                                        <span className="line-clamp-2">
-                                                            {shop.name}
-                                                        </span>
-                                                    </Link>
-                                                    {shop.openState !==
-                                                        'open' && (
-                                                        <OpenStatusBadge
-                                                            state={
-                                                                shop.openState
-                                                            }
-                                                        />
-                                                    )}
-                                                </div>
-                                            </th>
-                                            {rows.map((row, rowIndex) => (
-                                                <td
-                                                    key={rowKey(row)}
-                                                    className="px-3 py-2 text-left whitespace-nowrap tabular-nums md:px-4"
+                                    <tr
+                                        key={shop.id}
+                                        className="group border-t transition-colors hover:bg-secondary"
+                                    >
+                                        <th
+                                            scope="row"
+                                            className="sticky left-0 z-10 bg-card px-3 py-2 text-left font-normal transition-colors group-hover:bg-secondary md:px-4"
+                                        >
+                                            <div className="flex flex-col items-start gap-1">
+                                                <Link
+                                                    href={
+                                                        show({
+                                                            shop: shop.slug,
+                                                        }).url
+                                                    }
+                                                    title={shop.name}
+                                                    className="flex min-h-11 max-w-56 items-center font-display font-semibold text-foreground hover:underline"
                                                 >
-                                                    <PriceCell
-                                                        price={
-                                                            row.prices[
-                                                                shopIndex
-                                                            ]
-                                                        }
-                                                        mark={
-                                                            row.marks[shopIndex]
-                                                        }
-                                                        cheapest={cheapestByRow[
-                                                            rowIndex
-                                                        ].has(shopIndex)}
+                                                    <span className="line-clamp-2">
+                                                        {shop.name}
+                                                    </span>
+                                                </Link>
+                                                {shop.openState !== 'open' && (
+                                                    <OpenStatusBadge
+                                                        state={shop.openState}
                                                     />
-                                                </td>
-                                            ))}
-                                        </tr>
-                                    </Fragment>
+                                                )}
+                                            </div>
+                                        </th>
+                                        {rows.map((row, rowIndex) => (
+                                            <td
+                                                key={rowKey(row)}
+                                                className="px-3 py-2 text-left whitespace-nowrap tabular-nums md:px-4"
+                                            >
+                                                <PriceCell
+                                                    price={
+                                                        row.prices[shopIndex]
+                                                    }
+                                                    mark={row.marks[shopIndex]}
+                                                    cheapest={cheapestByRow[
+                                                        rowIndex
+                                                    ].has(shopIndex)}
+                                                />
+                                            </td>
+                                        ))}
+                                    </tr>
                                 );
                             })}
                         </tbody>
