@@ -5,7 +5,7 @@ import { Fastener, paperFor } from '@/components/directory/flyer-parts';
 import { OpenStatusLine } from '@/components/directory/open-status-line';
 import { OpeningHoursList } from '@/components/directory/opening-hours-list';
 import {
-    PriceSourceBadge,
+    SourcedPrice,
     VerifiedIcon,
 } from '@/components/directory/price-source-badge';
 import { PriceTable } from '@/components/directory/price-table';
@@ -48,21 +48,16 @@ export default function ShopShow({
                     <OpenStatusLine shop={shop} />
                     <PageTitle>{shop.name}</PageTitle>
                     <p className="text-muted-foreground">{shop.address}</p>
-                    {startingPrice !== null && (
+                    {startingPrice !== null && startingPriceSource && (
                         <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
                             <span className="text-sm font-medium text-foreground/70">
                                 Print mulai dari
                             </span>
-                            <span className="inline-flex items-center gap-2">
+                            <SourcedPrice source={startingPriceSource}>
                                 <span className="rounded-sm bg-highlight px-2 font-display text-3xl font-extrabold tabular-nums">
                                     {formatRupiah(startingPrice)}
                                 </span>
-                                {startingPriceSource && (
-                                    <PriceSourceBadge
-                                        source={startingPriceSource}
-                                    />
-                                )}
-                            </span>
+                            </SourcedPrice>
                         </p>
                     )}
                     <div className="flex flex-wrap gap-2">
