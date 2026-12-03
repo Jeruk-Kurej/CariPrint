@@ -2,7 +2,6 @@
 
 namespace App\Services\Directory;
 
-use App\Enums\ShopService;
 use App\Models\PriceList;
 use App\Models\Shop;
 use App\Services\Location\DistanceService;
@@ -31,6 +30,8 @@ class ShopDirectory
 
         /** @var Collection<int, array<string, mixed>> $cards */
         $cards = Shop::published()->with('priceLists')->orderBy('name')->get()->map(function (Shop $shop) use ($now, $latitude, $longitude) {
+            $printPrices = $this->printPrices->byChoice($shop);
+
             return [
                 'id' => $shop->id,
                 'slug' => $shop->slug,
@@ -43,8 +44,8 @@ class ShopDirectory
                 'distanceKm' => $latitude === null || $longitude === null
                     ? null
                     : round($this->distance->kilometers($latitude, $longitude, $shop->latitude, $shop->longitude), 2),
-                'startingPrice' => $this->printStartingPrice($shop),
-                'printPrices' => $this->printPrices->byChoice($shop),
+                'startingPrice' => $printPrices['any_any']['price'] ?? null,
+                'printPrices' => $printPrices,
                 'services' => $shop->services->map(fn ($service) => $service->name)->values(),
             ];
         });
@@ -52,14 +53,6 @@ class ShopDirectory
         return $latitude === null || $longitude === null
             ? $cards
             : $cards->sortBy('distanceKm')->values();
-    }
-
-    /**
-     * Cheapest print price only, so a cheap scan or lamination never makes a shop look cheapest for printing.
-     */
-    private function printStartingPrice(Shop $shop): ?int
-    {
-        return $shop->priceLists->where('service', ShopService::Print)->min('price');
     }
 
     private function localTime(?CarbonImmutable $time): ?string
@@ -78,6 +71,7 @@ class ShopDirectory
     {
         $now = CarbonImmutable::now('Asia/Jakarta');
         $status = $this->openingStatus->evaluate($shop->opening_hours, $now);
+        $startingPrice = $this->printPrices->byChoice($shop)['any_any'] ?? null;
 
         return [
             'id' => $shop->id,
@@ -92,8 +86,8 @@ class ShopDirectory
             'opensAt' => $this->localTime($status->opensAt),
             'openingHours' => $shop->opening_hours,
             'services' => $shop->services->map(fn ($service) => $service->name)->values(),
-            'startingPrice' => $this->printStartingPrice($shop),
-            'startingPriceSource' => $this->printPrices->byChoice($shop)['any_any']['source'] ?? null,
+            'startingPrice' => $startingPrice['price'] ?? null,
+            'startingPriceSource' => $startingPrice['source'] ?? null,
             'prices' => $shop->priceLists->map(fn (PriceList $p) => [
                 'service' => $p->service->name,
                 'paperSize' => $p->paper_size?->value,
