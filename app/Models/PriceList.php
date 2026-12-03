@@ -67,6 +67,20 @@ class PriceList extends Model
         ];
     }
 
+    /**
+     * The order every price listing follows: service, then paper size, then colour, as the enums declare them.
+     *
+     * @return array{int, int, int}
+     */
+    public function listingOrder(): array
+    {
+        return [
+            (int) array_search($this->service, ShopService::cases(), true),
+            $this->paper_size === null ? 99 : (int) array_search($this->paper_size, PaperSize::cases(), true),
+            $this->color_mode === null ? 99 : (int) array_search($this->color_mode, ColorMode::cases(), true),
+        ];
+    }
+
     public function isEstimated(): bool
     {
         return $this->source === PriceSource::Estimated;

@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { Fastener } from '@/components/directory/flyer-parts';
+import { VerifiedIcon } from '@/components/directory/price-source-badge';
 import { Section } from '@/components/info/section';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
@@ -59,6 +60,7 @@ export default function HowItWorks() {
                             dari 30 menit sebelum tutup.
                         </p>
                         <p>
+                            <VerifiedIcon className="mr-1 inline size-4 align-text-bottom" />
                             <strong className="text-foreground">
                                 Terverifikasi
                             </strong>{' '}

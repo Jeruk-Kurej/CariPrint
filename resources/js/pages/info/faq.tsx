@@ -12,8 +12,8 @@ const questions: { question: string; answer: string }[] = [
         answer: 'Tidak. Lokasimu hanya dipakai saat itu juga untuk menghitung jarak ke tiap tempat, dan tidak disimpan maupun dicatat.',
     },
     {
-        question: 'Apa bedanya harga Terverifikasi dan Perkiraan?',
-        answer: 'Terverifikasi berarti harganya sudah dikonfirmasi langsung ke tempat print oleh tim CariPrint. Perkiraan berarti belum dikonfirmasi, jadi bisa berbeda saat kamu cek langsung. Tanggal pembaruannya ada di halaman tiap tempat.',
+        question: 'Apa arti centang hijau dan tulisan Perkiraan?',
+        answer: 'Centang hijau berarti harganya terverifikasi, yaitu sudah dikonfirmasi langsung ke tempat print oleh tim CariPrint. Perkiraan berarti belum dikonfirmasi, jadi bisa berbeda saat kamu cek langsung. Tanggal pembaruannya ada di halaman tiap tempat.',
     },
     {
         question: 'Bagaimana status Buka dan Tutup ditentukan?',
@@ -42,7 +42,7 @@ export default function Faq() {
         <>
             <Head title="Pertanyaan umum" />
             <main className="flex w-full flex-col gap-8 px-4 py-8 sm:py-12">
-                <PageHeader divided title="Pertanyaan umum" />
+                <PageHeader title="Pertanyaan umum" />
                 <div className="max-w-3xl border-t">
                     {questions.map((item) => (
                         <FaqItem key={item.question} question={item.question}>

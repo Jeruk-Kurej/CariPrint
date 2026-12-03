@@ -92,7 +92,7 @@ export default function AgentIndex({
 
                 <form
                     onSubmit={submit}
-                    className="relative flex flex-col gap-3 rounded-sm bg-note-yellow p-5 paper-shadow sm:p-6"
+                    className="relative flex max-w-2xl flex-col gap-3 rounded-sm bg-note-yellow p-5 paper-shadow sm:p-6"
                 >
                     <Fastener id={2} />
                     <ExamplePrompts
@@ -145,7 +145,7 @@ export default function AgentIndex({
                 </form>
 
                 {spec && (
-                    <section className="flex flex-col gap-3">
+                    <section className="flex max-w-2xl flex-col gap-3">
                         <h2 className="font-display text-xl font-bold">
                             Yang kami pahami
                         </h2>
@@ -159,7 +159,7 @@ export default function AgentIndex({
                 )}
 
                 {estimates && (
-                    <section className="flex flex-col gap-3">
+                    <section className="flex max-w-2xl flex-col gap-3">
                         <h2 className="font-display text-xl font-bold">
                             Perkiraan biaya per tempat
                         </h2>

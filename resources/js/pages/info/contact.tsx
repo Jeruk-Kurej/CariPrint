@@ -59,7 +59,7 @@ export default function Contact({
                                 <Fastener id={1} />
 
                                 <fieldset className="flex flex-col gap-2">
-                                    <legend className="text-sm font-medium">
+                                    <legend className="mb-2 text-sm font-medium">
                                         Jenis pesan
                                     </legend>
                                     <div className="flex flex-wrap gap-2">
