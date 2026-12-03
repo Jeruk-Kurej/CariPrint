@@ -23,7 +23,7 @@ type Props = {
     locationStatus: 'loading' | 'granted' | 'denied';
 };
 
-/** Pencarian, sakelar buka, urutan, kertas dan warna, layanan, dan batas jarak untuk daftar tempat. */
+/** Pencarian, sakelar buka dan terverifikasi, urutan, kertas dan warna, layanan, dan batas jarak untuk daftar tempat. */
 export function FilterPanel({
     filters,
     offeredServices,
@@ -63,6 +63,13 @@ export function FilterPanel({
                         label="Masih buka saja"
                         checked={filters.openOnly}
                         onChange={(openOnly) => filters.update({ openOnly })}
+                    />
+                    <SwitchField
+                        label="Harga terverifikasi"
+                        checked={filters.verifiedOnly}
+                        onChange={(verifiedOnly) =>
+                            filters.update({ verifiedOnly })
+                        }
                     />
                     <SegmentedControl
                         label="Urutkan berdasarkan"

@@ -14,7 +14,7 @@ export function useDirectoryFilters(
     const [choices, setChoices] = useState(() =>
         readDirectoryChoices(window.location.search),
     );
-    const { query, openOnly, paper, color, services } = choices;
+    const { query, openOnly, verifiedOnly, paper, color, services } = choices;
 
     useEffect(() => {
         const search = directorySearch(choices);
@@ -50,13 +50,23 @@ export function useDirectoryFilters(
         () =>
             filterAndSortShops(shops, {
                 openOnly,
+                verifiedOnly,
                 sort,
                 query,
                 services,
                 maxKm,
                 priceChoice,
             }),
-        [shops, openOnly, sort, query, services, maxKm, priceChoice],
+        [
+            shops,
+            openOnly,
+            verifiedOnly,
+            sort,
+            query,
+            services,
+            maxKm,
+            priceChoice,
+        ],
     );
     const openCount = shops.filter(
         (shop) => shop.openState !== 'closed',
@@ -64,6 +74,7 @@ export function useDirectoryFilters(
 
     return {
         openOnly,
+        verifiedOnly,
         query,
         sort,
         services,
