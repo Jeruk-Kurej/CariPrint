@@ -15,6 +15,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useInitials } from '@/hooks/use-initials';
+import { adminUrl } from '@/lib/navigation';
 import { logout } from '@/routes';
 import { account } from '@/routes';
 import { create as suggest } from '@/routes/suggestions';
@@ -113,7 +114,7 @@ export function AccountMenu({ user }: { user: User }) {
                         asChild
                         className="cursor-pointer gap-2.5 rounded-md py-2.5"
                     >
-                        <a href="/admin">
+                        <a href={adminUrl}>
                             <ShieldCheck aria-hidden /> Panel admin
                         </a>
                     </DropdownMenuItem>
@@ -169,7 +170,7 @@ export function AccountList({
                 <PlusCircle aria-hidden className="size-5" /> Usulkan tempat
             </Link>
             {isAdmin(user) && (
-                <a href="/admin" className={item}>
+                <a href={adminUrl} className={item}>
                     <ShieldCheck aria-hidden className="size-5" /> Panel admin
                 </a>
             )}

@@ -55,16 +55,7 @@ class AgentController extends Controller
     {
         return Inertia::render('agent/index', [
             ...$this->formProps($request),
-            'spec' => [
-                'paperSize' => $spec->paperSize->value,
-                'bwPages' => $spec->bwPages,
-                'colorPages' => $spec->colorPages,
-                'bwRuns' => $spec->pages?->blackWhiteRuns() ?? [],
-                'colorRuns' => $spec->pages?->colorRuns() ?? [],
-                'copies' => $spec->copies,
-                'binding' => $spec->binding?->value,
-                'assumed' => $spec->assumed,
-            ],
+            'spec' => $spec->toArray(),
             'estimates' => $estimates->forSpec($spec, $coordinates),
             'shopsWithoutPrices' => $estimates->withoutPrices(),
         ]);

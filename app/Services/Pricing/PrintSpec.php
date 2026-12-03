@@ -25,4 +25,23 @@ readonly class PrintSpec
         public ?PageSelection $pages = null,
         public array $assumed = [],
     ) {}
+
+    /**
+     * The spec as the agent page reads it, so the user can review and edit it on the slip.
+     *
+     * @return array{paperSize: string, bwPages: int, colorPages: int, bwRuns: list<array{from: int, to: int}>, colorRuns: list<array{from: int, to: int}>, copies: int, binding: string|null, assumed: list<string>}
+     */
+    public function toArray(): array
+    {
+        return [
+            'paperSize' => $this->paperSize->value,
+            'bwPages' => $this->bwPages,
+            'colorPages' => $this->colorPages,
+            'bwRuns' => $this->pages?->blackWhiteRuns() ?? [],
+            'colorRuns' => $this->pages?->colorRuns() ?? [],
+            'copies' => $this->copies,
+            'binding' => $this->binding?->value,
+            'assumed' => $this->assumed,
+        ];
+    }
 }

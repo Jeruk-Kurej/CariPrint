@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/directory/empty-state';
 import { Fastener } from '@/components/directory/flyer-parts';
 import { SectionHeading } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
+import { adminUrl } from '@/lib/navigation';
 import { show } from '@/routes/directory';
 import { logout } from '@/routes';
 import { create as suggest } from '@/routes/suggestions';
@@ -73,7 +74,7 @@ export default function AccountShow({ suggestions, reports, isAdmin }: Props) {
                         </Button>
                         {isAdmin && (
                             <Button asChild variant="outline">
-                                <a href="/admin">Buka panel admin</a>
+                                <a href={adminUrl}>Buka panel admin</a>
                             </Button>
                         )}
                         <Button

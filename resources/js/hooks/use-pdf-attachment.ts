@@ -1,14 +1,13 @@
-import { useHttp } from '@inertiajs/react';
 import type { ChangeEvent } from 'react';
-import { useEffect, useRef, useState } from 'react';
-import { formatNumber } from '@/lib/format';
+import { useRef, useState } from 'react';
+import { useColorCheck } from '@/hooks/use-color-check';
 import type {
     ColorNeed,
     ColorSavings,
     FileCheckResult,
 } from '@/lib/file-check';
+import { formatNumber } from '@/lib/format';
 import { PdfTooLongError, analyzePdf } from '@/lib/pdf';
-import { fileCheck } from '@/routes/agent';
 
 export type FileLimits = {
     maxMegabytes: number;
@@ -32,16 +31,11 @@ export type AttachedPdf =
       }
     | { status: 'rejected'; message: string };
 
-type Payload = { shares: number[]; chosen: number[] | null };
-
 const UNREADABLE_MESSAGE =
     'File ini tidak bisa dibaca. Pastikan filenya PDF yang tidak rusak dan tidak dikunci kata sandi.';
 
 const CHECK_FAILED_MESSAGE =
     'Cek warna file gagal. Coba lampirkan lagi sebentar lagi.';
-
-/** Jeda sebelum hemat dihitung ulang, supaya beberapa ketukan berturut-turut cukup satu permintaan. */
-const SAVINGS_DELAY_MS = 400;
 
 function isPdf(file: File): boolean {
     return file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
@@ -49,37 +43,21 @@ function isPdf(file: File): boolean {
 
 /**
  * Lampiran PDF untuk asisten cetak. File dibaca di perangkat pengguna untuk menghitung halamannya dan
- * mengukur warna tiap halaman, dan tidak pernah dikirim ke server. Yang dikirim cuma angka: berapa persen
- * tiap halaman berwarna. Server menilai halaman mana yang perlu warna dan berapa hematnya, lalu pengguna
- * yang menentukan pilihan akhirnya.
+ * mengukur warna tiap halaman, dan tidak pernah dikirim ke server (lihat `useColorCheck`). Pengguna
+ * yang menentukan pilihan akhir halaman berwarna.
  * onChange dipanggil setiap kali pengguna memilih atau menghapus file.
  */
 export function usePdfAttachment(limits: FileLimits, onChange: () => void) {
     const [file, setFile] = useState<AttachedPdf>({ status: 'empty' });
-    const shares = useRef<number[]>([]);
     const input = useRef<HTMLInputElement>(null);
     const latestPick = useRef(0);
-    const latestCheck = useRef(0);
-    const savingsTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-    const http = useHttp<Payload, FileCheckResult>({
-        shares: [],
-        chosen: null,
-    });
-    const { transform, post } = http;
-
-    useEffect(() => () => clearTimeout(savingsTimer.current), []);
-
-    async function check(chosen: number[] | null): Promise<FileCheckResult> {
-        transform(() => ({ shares: shares.current, chosen }));
-
-        return post(fileCheck().url);
-    }
+    const colorCheck = useColorCheck();
 
     async function attach(picked: File) {
         const pick = ++latestPick.current;
         const isCurrent = () => pick === latestPick.current;
 
-        clearTimeout(savingsTimer.current);
+        colorCheck.cancel();
         onChange();
 
         if (!isPdf(picked)) {
@@ -121,7 +99,6 @@ export function usePdfAttachment(limits: FileLimits, onChange: () => void) {
                 return;
             }
 
-            shares.current = analysis.shares;
             setFile({
                 status: 'ready',
                 name: picked.name,
@@ -135,7 +112,7 @@ export function usePdfAttachment(limits: FileLimits, onChange: () => void) {
             let result: FileCheckResult;
 
             try {
-                result = await check(null);
+                result = await colorCheck.start(analysis.shares);
             } catch {
                 if (isCurrent()) {
                     setFile({
@@ -181,26 +158,13 @@ export function usePdfAttachment(limits: FileLimits, onChange: () => void) {
                 : current,
         );
 
-        const fileNumber = latestPick.current;
-        const requestNumber = ++latestCheck.current;
-
-        clearTimeout(savingsTimer.current);
-        savingsTimer.current = setTimeout(() => {
-            check(pages)
-                .then((result) => {
-                    if (
-                        fileNumber === latestPick.current &&
-                        requestNumber === latestCheck.current
-                    ) {
-                        setFile((current) =>
-                            current.status === 'ready'
-                                ? { ...current, savings: result.savings }
-                                : current,
-                        );
-                    }
-                })
-                .catch(() => undefined);
-        }, SAVINGS_DELAY_MS);
+        colorCheck.recheck(pages, (result) =>
+            setFile((current) =>
+                current.status === 'ready'
+                    ? { ...current, savings: result.savings }
+                    : current,
+            ),
+        );
     }
 
     function toggle(page: number) {
@@ -227,7 +191,7 @@ export function usePdfAttachment(limits: FileLimits, onChange: () => void) {
 
     function remove() {
         latestPick.current++;
-        clearTimeout(savingsTimer.current);
+        colorCheck.cancel();
         onChange();
         setFile({ status: 'empty' });
     }
