@@ -6,6 +6,7 @@ import type { ServiceGroup, ShopSort } from '@/lib/shop-filter';
 export type DirectoryChoices = {
     query: string;
     openOnly: boolean;
+    verifiedOnly: boolean;
     sort: ShopSort | null;
     paper: PaperChoice;
     color: ColorChoice;
@@ -28,6 +29,7 @@ export function readDirectoryChoices(search: string): DirectoryChoices {
     return {
         query: params.get('q') ?? '',
         openOnly: params.get('buka') === '1',
+        verifiedOnly: params.get('verif') === '1',
         sort: parseSort(params.get('urut')),
         paper: oneOf(paperLabels, params.get('kertas')) ?? 'any',
         color: oneOf(colorChoiceLabels, params.get('warna')) ?? 'any',
@@ -45,6 +47,7 @@ export function directorySearch(choices: DirectoryChoices): string {
     const entries = {
         q: choices.query.trim(),
         buka: choices.openOnly ? '1' : '',
+        verif: choices.verifiedOnly ? '1' : '',
         urut: choices.sort ?? '',
         kertas: choices.paper === 'any' ? '' : choices.paper,
         warna: choices.color === 'any' ? '' : choices.color,

@@ -37,8 +37,10 @@ type Options = {
     services?: ServiceGroup[];
     /** Batas jarak dalam km. Diabaikan kalau null. */
     maxKm?: number | null;
-    /** Kertas dan warna yang dipakai untuk urutan Termurah. */
+    /** Kertas dan warna yang dipakai untuk urutan Termurah dan filter terverifikasi. */
     priceChoice?: PriceChoice;
+    /** Hanya tempat yang harga print untuk kertas dan warna terpilih sudah terverifikasi. */
+    verifiedOnly?: boolean;
 };
 
 /** Tempat tanpa data jarak atau harga selalu ditaruh di bawah. */
@@ -82,11 +84,14 @@ export function filterAndSortShops(
         services = [],
         maxKm = null,
         priceChoice = anyPrice,
+        verifiedOnly = false,
     }: Options,
 ): ShopSummary[] {
     const visible = shops.filter(
         (shop) =>
             (!openOnly || shop.openState !== 'closed') &&
+            (!verifiedOnly ||
+                priceFor(shop, priceChoice)?.source === 'verified') &&
             matchesShopQuery(shop, query) &&
             services.every((group) =>
                 shop.services.some((name) =>

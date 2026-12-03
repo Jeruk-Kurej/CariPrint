@@ -11,6 +11,8 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            /** Kosong kalau Supabase belum diatur, misalnya saat test. Realtime lalu tidak aktif. */
+            supabase: { url: string; publishableKey: string } | null;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

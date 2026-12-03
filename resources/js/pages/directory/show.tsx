@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import { DirectionsButton } from '@/components/directory/directions-button';
 import { Fastener, paperFor } from '@/components/directory/flyer-parts';
@@ -15,6 +15,7 @@ import { ShopMap } from '@/components/directory/shop-map';
 import { WhatsAppButton } from '@/components/directory/whatsapp-button';
 import { Tag } from '@/components/tag';
 import { PageTitle, SectionHeading } from '@/components/page-header';
+import { useDirectoryChanges } from '@/hooks/use-directory-changes';
 import { formatRupiah } from '@/lib/format';
 import { serviceLabel } from '@/lib/labels';
 import { todayKey } from '@/lib/weekday';
@@ -29,6 +30,8 @@ export default function ShopShow({
     reporting: ReportingOptions;
 }) {
     const { startingPrice, startingPriceSource } = shop;
+
+    useDirectoryChanges(() => router.reload({ only: ['shop'] }));
 
     return (
         <>

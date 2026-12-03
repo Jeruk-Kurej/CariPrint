@@ -2,36 +2,78 @@
 
 use App\Enums\UserRole;
 use App\Models\User;
+use Illuminate\Http\Client\Request as HttpRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Exceptions;
-use Laravel\Socialite\Socialite;
-use Laravel\Socialite\Two\InvalidStateException;
-use Laravel\Socialite\Two\User as GoogleUser;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
 
-function fakeGoogle(array $attributes = []): void
+beforeEach(function () {
+    config([
+        'services.supabase.url' => 'https://project.supabase.co',
+        'services.supabase.publishable_key' => 'sb_publishable_test',
+    ]);
+});
+
+/**
+ * Supabase answers the code exchange with this Google user.
+ *
+ * @param  array<string, mixed>  $metadata
+ */
+function fakeGoogle(array $metadata = []): void
 {
-    Socialite::fake('google', GoogleUser::fake([
-        'id' => 'google-123',
-        'name' => 'Siti Aminah',
-        'email' => 'siti@gmail.com',
-        'email_verified' => true,
-        ...$attributes,
-    ]));
+    Http::fake(['project.supabase.co/auth/v1/token*' => Http::response([
+        'access_token' => 'token',
+        'user' => [
+            'email' => 'siti@gmail.com',
+            'user_metadata' => [
+                'provider_id' => 'google-123',
+                'full_name' => 'Siti Aminah',
+                'email_verified' => true,
+                ...$metadata,
+            ],
+        ],
+    ])]);
+}
+
+/**
+ * Returns from Supabase with a code, in a session that started the sign-in.
+ */
+function finishGoogleSignIn(string $query = 'code=one-time-code'): TestResponse
+{
+    return test()->withSession(['supabase_pkce_verifier' => 'verifier'])->get('/masuk/google/callback?'.$query);
 }
 
 test('the login page offers Google sign-in', function () {
     $this->get('/login')->assertOk();
 });
 
-test('the Google button sends the visitor to Google', function () {
-    Socialite::fake('google');
+test('the Google button sends the visitor to Supabase Auth with a PKCE challenge', function () {
+    $response = $this->get('/masuk/google');
 
-    $this->get('/masuk/google')->assertRedirect();
+    $location = $response->headers->get('Location');
+    expect($location)->toStartWith('https://project.supabase.co/auth/v1/authorize?')
+        ->toContain('provider=google')
+        ->toContain('code_challenge_method=s256')
+        ->toContain(urlencode(route('google.callback')));
+    $response->assertSessionHas('supabase_pkce_verifier');
+});
+
+test('the code is traded at Supabase together with the verifier from the session', function () {
+    fakeGoogle();
+
+    finishGoogleSignIn();
+
+    Http::assertSent(fn (HttpRequest $request) => str_contains($request->url(), 'grant_type=pkce')
+        && $request['auth_code'] === 'one-time-code'
+        && $request['code_verifier'] === 'verifier'
+        && $request->header('apikey')[0] === 'sb_publishable_test');
 });
 
 test('a new Google visitor becomes a plain user and is signed in', function () {
     fakeGoogle();
 
-    $this->get('/masuk/google/callback')->assertRedirect(route('home'));
+    finishGoogleSignIn()->assertRedirect(route('home'));
 
     $user = User::where('email', 'siti@gmail.com')->sole();
 
@@ -45,9 +87,9 @@ test('a new Google visitor becomes a plain user and is signed in', function () {
 test('a returning Google visitor reuses the same account', function () {
     fakeGoogle();
 
-    $this->get('/masuk/google/callback');
+    finishGoogleSignIn();
     auth()->logout();
-    $this->get('/masuk/google/callback');
+    finishGoogleSignIn();
 
     expect(User::where('email', 'siti@gmail.com')->count())->toBe(1);
 });
@@ -56,14 +98,14 @@ test('signing in with Google goes back to the page the visitor wanted', function
     fakeGoogle();
 
     $this->get('/usul-tempat')->assertOk();
-    $this->get('/masuk/google/callback')->assertRedirect('/usul-tempat');
+    finishGoogleSignIn()->assertRedirect('/usul-tempat');
 });
 
 test('an existing account with the same email is linked, and an admin stays an admin', function () {
     $admin = User::factory()->admin()->create(['email' => 'siti@gmail.com']);
     fakeGoogle();
 
-    $this->get('/masuk/google/callback');
+    finishGoogleSignIn();
 
     expect($admin->refresh()->google_id)->toBe('google-123')
         ->and($admin->role)->toBe(UserRole::Admin)
@@ -73,13 +115,13 @@ test('an existing account with the same email is linked, and an admin stays an a
 
 test('an account made by the create-admin command takes the Google name, but a chosen name is kept', function (string $genericName) {
     $generic = User::factory()->admin()->create(['email' => 'siti@gmail.com', 'name' => $genericName]);
-    fakeGoogle(['name' => 'Siti Aminah']);
-    $this->get('/masuk/google/callback');
+    fakeGoogle(['full_name' => 'Siti Aminah']);
+    finishGoogleSignIn();
     expect($generic->refresh()->name)->toBe('Siti Aminah');
 
     auth()->logout();
     $generic->forceFill(['google_id' => null, 'name' => 'Nama Pilihan Sendiri'])->save();
-    $this->get('/masuk/google/callback');
+    finishGoogleSignIn();
     expect($generic->refresh()->name)->toBe('Nama Pilihan Sendiri');
 })->with(['the current default' => ['Admin'], 'the earlier default' => ['Admin CariPrint']]);
 
@@ -87,14 +129,14 @@ test('an email tied to a different Google account is refused', function () {
     User::factory()->create(['email' => 'siti@gmail.com', 'google_id' => 'google-OTHER']);
     fakeGoogle();
 
-    $this->get('/masuk/google/callback')->assertRedirect('/login')->assertSessionHasErrors('google');
+    finishGoogleSignIn()->assertRedirect('/login')->assertSessionHasErrors('google');
     $this->assertGuest();
 });
 
 test('a Google email that is not verified is refused', function () {
     fakeGoogle(['email_verified' => false]);
 
-    $this->get('/masuk/google/callback')->assertRedirect('/login')->assertSessionHasErrors('google');
+    finishGoogleSignIn()->assertRedirect('/login')->assertSessionHasErrors('google');
 
     expect(User::count())->toBe(0);
     $this->assertGuest();
@@ -102,9 +144,8 @@ test('a Google email that is not verified is refused', function () {
 
 test('a declined Google sign-in says so and is not treated as an error', function () {
     Exceptions::fake();
-    Socialite::fake('google');
 
-    $this->get('/masuk/google/callback?error=access_denied')
+    finishGoogleSignIn('error=access_denied')
         ->assertRedirect('/login')
         ->assertSessionHasErrors(['google' => 'Masuk dengan Google dibatalkan.']);
 
@@ -112,10 +153,8 @@ test('a declined Google sign-in says so and is not treated as an error', functio
     $this->assertGuest();
 });
 
-test('an expired sign-in session asks the visitor to try again', function () {
-    Socialite::fake('google', fn () => throw new InvalidStateException);
-
-    $this->get('/masuk/google/callback')
+test('a return without the session that started the sign-in asks the visitor to try again', function () {
+    $this->get('/masuk/google/callback?code=one-time-code')
         ->assertRedirect('/login')
         ->assertSessionHasErrors(['google' => 'Sesi login sudah habis. Klik Masuk dengan Google sekali lagi.']);
     $this->assertGuest();
@@ -123,13 +162,13 @@ test('an expired sign-in session asks the visitor to try again', function () {
 
 test('an unexpected Google failure is logged so the cause can be found, and the visitor sees a plain message', function () {
     Exceptions::fake();
-    Socialite::fake('google', fn () => throw new RuntimeException('invalid_client'));
+    Http::fake(['project.supabase.co/*' => Http::response(['error' => 'invalid_grant'], 400)]);
 
-    $this->get('/masuk/google/callback')
+    finishGoogleSignIn()
         ->assertRedirect('/login')
         ->assertSessionHasErrors(['google' => 'Gagal masuk dengan Google. Coba beberapa menit lagi.']);
 
-    Exceptions::assertReported(fn (RuntimeException $exception) => $exception->getMessage() === 'invalid_client');
+    Exceptions::assertReported(fn (RequestException $exception) => $exception->response->status() === 400);
     $this->assertGuest();
 });
 

@@ -80,9 +80,9 @@ MAIL_PASSWORD=<kata sandi atau app password user Purelymail>
 MAIL_FROM_ADDRESS=<alamat yang sama dengan MAIL_USERNAME>
 MAIL_FROM_NAME=CariPrint
 
-GOOGLE_CLIENT_ID=<dari Google Cloud Console>
-GOOGLE_CLIENT_SECRET=<dari Google Cloud Console>
-GOOGLE_REDIRECT_URI=https://cariprint.lius.my.id/masuk/google/callback
+# Login Google lewat Supabase Auth dan Realtime. Client ID dan secret Google diisi di dashboard Supabase.
+SUPABASE_URL=https://<ref project>.supabase.co
+SUPABASE_PUBLISHABLE_KEY=<publishable key dari Project Settings, API Keys>
 ```
 
 Akun admin dibuat dengan `php artisan cariprint:create-admin <email>` (kata sandi diketik tersembunyi), bukan lewat `ADMIN_PASSWORD`. Di Google Cloud Console, tambahkan `https://cariprint.lius.my.id/masuk/google/callback` sebagai Authorized redirect URI.

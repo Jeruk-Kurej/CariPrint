@@ -7,6 +7,7 @@ import { ShopMap } from '@/components/directory/shop-map';
 import { PageTitle } from '@/components/page-header';
 import { SqueezedMascot } from '@/components/squeezed-mascot';
 import { Button } from '@/components/ui/button';
+import { useDirectoryChanges } from '@/hooks/use-directory-changes';
 import { useDirectoryFilters } from '@/hooks/use-directory-filters';
 import { useGeolocation } from '@/hooks/use-geolocation';
 import { useSelectedShop } from '@/hooks/use-selected-shop';
@@ -27,6 +28,9 @@ export default function DirectoryIndex({ shops }: Props) {
 
     const hasDistance = location.status === 'granted';
     const filters = useDirectoryFilters(shops, hasDistance);
+    const [revision, setRevision] = useState(0);
+
+    useDirectoryChanges(() => setRevision((current) => current + 1));
 
     function showOnMap(id: number) {
         select(id);
@@ -47,6 +51,10 @@ export default function DirectoryIndex({ shops }: Props) {
 
     useEffect(() => {
         if (!hasDistance) {
+            if (revision > 0) {
+                router.reload({ only: ['shops'] });
+            }
+
             return;
         }
 
@@ -62,7 +70,7 @@ export default function DirectoryIndex({ shops }: Props) {
                 onFinish: () => setSorting(false),
             },
         );
-    }, [location, hasDistance]);
+    }, [location, hasDistance, revision]);
 
     return (
         <>
