@@ -222,6 +222,19 @@
     );
 }
 
+/* Garis geser yang tidak menghilang sendiri, supaya terlihat bahwa isinya masih bisa digeser. */
+@utility scrollbar-visible {
+    &::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: color-mix(in srgb, var(--foreground) 30%, transparent);
+        border-radius: 999px;
+    }
+}
+
 /* Gaya "stiker": garis tebal dan bayangan keras. sticker-press menambah efek tertekan saat diklik. */
 @utility sticker {
     border-width: 2px;
