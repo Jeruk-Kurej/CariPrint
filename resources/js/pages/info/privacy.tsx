@@ -67,14 +67,10 @@ export default function Privacy() {
                     </p>
                 </Section>
 
-                <Section title="Cari pakai AI">
+                <Section title="Pencarian tempat">
                     <p>
-                        Kalau kamu menekan tombol Cari pakai AI, isi kotak
-                        pencarian dikirim ke Google Gemini supaya diubah menjadi
-                        filter. Lokasimu tidak ikut dikirim, dan fitur ini tidak
-                        menyimpan kalimatmu di database. Teks di kotak pencarian
-                        juga muncul di URL halaman, jadi jangan tulis data
-                        pribadi di situ.
+                        Teks di kotak pencarian ikut muncul di URL halaman, jadi
+                        jangan tulis data pribadi di situ.
                     </p>
                 </Section>
 
@@ -99,9 +95,9 @@ export default function Privacy() {
                 <Section title="Siapa yang memproses datamu">
                     <p>
                         Data tidak dijual dan tidak dipakai untuk iklan. Pihak
-                        lain yang ikut memproses hanya Google (untuk login,
-                        Asisten Cetak, dan Cari pakai AI), layanan pengiriman
-                        email, dan server tempat CariPrint berjalan.
+                        lain yang ikut memproses hanya Google (untuk login dan
+                        Asisten Cetak), layanan pengiriman email, dan server
+                        tempat CariPrint berjalan.
                     </p>
                 </Section>
 
