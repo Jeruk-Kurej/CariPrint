@@ -8,7 +8,6 @@ export function CompareLegend() {
                 </span>{' '}
                 termurah
             </li>
-            <li>* ada catatan</li>
             <li>Tanpa label status = buka</li>
         </ul>
     );

@@ -2,7 +2,6 @@ import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { CompareLegend } from '@/components/compare/compare-legend';
 import { PriceCell } from '@/components/compare/price-cell';
-import { PriceNotes } from '@/components/compare/price-notes';
 import { OpenStatusBadge } from '@/components/directory/open-status-badge';
 import { Button } from '@/components/ui/button';
 import { useScrollHint } from '@/hooks/use-scroll-hint';
@@ -114,7 +113,7 @@ export function CompareTable({
                                     >
                                         <th
                                             scope="row"
-                                            className="sticky left-0 z-10 bg-card px-2 py-2 text-left font-normal transition-colors group-hover:bg-secondary md:px-4"
+                                            className="sticky left-0 z-10 bg-card px-2 py-2 text-left align-top font-normal transition-colors group-hover:bg-secondary md:px-4"
                                         >
                                             <div className="flex flex-col items-start gap-1">
                                                 <Link
@@ -140,7 +139,7 @@ export function CompareTable({
                                         {rows.map((row, rowIndex) => (
                                             <td
                                                 key={rowKey(row)}
-                                                className="px-2 py-2 text-left whitespace-nowrap tabular-nums md:px-4"
+                                                className="px-2 py-2 text-left align-top whitespace-nowrap tabular-nums md:px-4"
                                             >
                                                 <PriceCell
                                                     price={
@@ -177,7 +176,6 @@ export function CompareTable({
                     {shopIndices.length - shownIndices.length} lagi)
                 </Button>
             )}
-            <PriceNotes rows={rows} shops={shops} shopIndices={shownIndices} />
         </div>
     );
 }

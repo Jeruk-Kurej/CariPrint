@@ -110,3 +110,14 @@ test('an estimated price is left out of the table', function () {
     expect($result['rows'])->toHaveCount(1)
         ->and($result['rows'][0]['prices'])->toBe([null, 500]);
 });
+
+test('a starting price note does not repeat that it is a starting price', function () {
+    $starting = fn (string $note) => [[...blackWhiteA4(500), 'is_starting_price' => true, 'note' => $note]];
+
+    $result = (new PriceComparison)->build(collect([
+        comparedShop(1, 'Alfa', $starting('Harga mulai dari.')),
+        comparedShop(2, 'Beta', $starting('Harga mulai dari. Tergantung jumlah halaman.')),
+    ]));
+
+    expect(array_column($result['rows'][0]['marks'], 'note'))->toBe([null, 'Tergantung jumlah halaman.']);
+});
