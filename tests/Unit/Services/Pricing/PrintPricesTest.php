@@ -55,3 +55,13 @@ test('a print price without paper size or colour only matches the open choice', 
 
     expect(array_keys($choices))->toBe(['any_any']);
 });
+
+test('a verified price wins over a cheaper estimate, and estimates only fill the choices left open', function () {
+    $choices = (new PrintPrices)->byChoice(shopForChoices(
+        ['price' => 1000, 'source' => PriceSource::Verified],
+        ['price' => 500, 'paper_size' => PaperSize::F4],
+    ));
+
+    expect($choices['any_any'])->toBe(['price' => 1000, 'source' => 'verified'])
+        ->and($choices['f4_bw'])->toBe(['price' => 500, 'source' => 'estimated']);
+});

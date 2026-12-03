@@ -59,3 +59,18 @@ test('a shop without print prices has no starting price', function () {
     $this->get(route('directory.show', $shop))
         ->assertInertia(fn (Assert $page) => $page->where('shop.startingPrice', null));
 });
+
+test('the starting price comes from verified prices even when an estimate is cheaper', function () {
+    $shop = Shop::factory()
+        ->has(PriceList::factory()->verified()->state(['price' => 1000]))
+        ->has(PriceList::factory()->state(['price' => 500, 'paper_size' => 'f4']))
+        ->create(['slug' => 'campuran']);
+
+    $this->get(route('directory.show', $shop))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('shop.startingPrice', 1000)
+            ->where('shop.startingPriceSource', 'verified'));
+
+    $this->get('/tempat')
+        ->assertInertia(fn (Assert $page) => $page->where('shops.0.startingPrice', 1000));
+});
