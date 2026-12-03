@@ -90,7 +90,7 @@ export function ReportShop({
                             {({ processing, errors }) => (
                                 <>
                                     <fieldset className="grid gap-2">
-                                        <legend className="text-sm font-medium">
+                                        <legend className="mb-2 text-sm font-medium">
                                             Jenis masalah
                                         </legend>
                                         <div className="flex flex-wrap gap-2">

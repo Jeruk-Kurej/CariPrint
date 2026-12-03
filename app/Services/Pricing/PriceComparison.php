@@ -2,10 +2,7 @@
 
 namespace App\Services\Pricing;
 
-use App\Enums\ColorMode;
-use App\Enums\PaperSize;
 use App\Enums\PriceSource;
-use App\Enums\ShopService;
 use App\Models\PriceList;
 use App\Models\Shop;
 use App\Services\Shops\OpeningStatus;
@@ -66,7 +63,7 @@ class PriceComparison
             }
         }
 
-        usort($rows, fn (array $a, array $b) => $this->order($a['price']) <=> $this->order($b['price']));
+        usort($rows, fn (array $a, array $b) => $a['price']->listingOrder() <=> $b['price']->listingOrder());
 
         return [
             'shops' => $shops->map(fn (Shop $shop) => [
@@ -116,17 +113,5 @@ class PriceComparison
             $price->color_mode?->value,
             $price->unit->value,
         ]);
-    }
-
-    /**
-     * @return array{int, int, int}
-     */
-    private function order(PriceList $price): array
-    {
-        return [
-            (int) array_search($price->service, ShopService::cases(), true),
-            $price->paper_size === null ? 99 : (int) array_search($price->paper_size, PaperSize::cases(), true),
-            $price->color_mode === null ? 99 : (int) array_search($price->color_mode, ColorMode::cases(), true),
-        ];
     }
 }

@@ -4,7 +4,10 @@ import { DirectionsButton } from '@/components/directory/directions-button';
 import { Fastener, paperFor } from '@/components/directory/flyer-parts';
 import { OpenStatusLine } from '@/components/directory/open-status-line';
 import { OpeningHoursList } from '@/components/directory/opening-hours-list';
-import { PriceSourceBadge } from '@/components/directory/price-source-badge';
+import {
+    PriceSourceBadge,
+    VerifiedIcon,
+} from '@/components/directory/price-source-badge';
 import { PriceTable } from '@/components/directory/price-table';
 import { ReportShop } from '@/components/directory/report-shop';
 import type { ReportingOptions } from '@/components/directory/report-shop';
@@ -46,18 +49,20 @@ export default function ShopShow({
                     <PageTitle>{shop.name}</PageTitle>
                     <p className="text-muted-foreground">{shop.address}</p>
                     {startingPrice !== null && (
-                        <p className="flex flex-wrap items-baseline gap-x-3">
+                        <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
                             <span className="text-sm font-medium text-foreground/70">
                                 Print mulai dari
                             </span>
-                            <span className="rounded-sm bg-highlight px-2 font-display text-3xl font-extrabold tabular-nums">
-                                {formatRupiah(startingPrice)}
+                            <span className="inline-flex items-center gap-2">
+                                <span className="rounded-sm bg-highlight px-2 font-display text-3xl font-extrabold tabular-nums">
+                                    {formatRupiah(startingPrice)}
+                                </span>
+                                {startingPriceSource && (
+                                    <PriceSourceBadge
+                                        source={startingPriceSource}
+                                    />
+                                )}
                             </span>
-                            {startingPriceSource && (
-                                <PriceSourceBadge
-                                    source={startingPriceSource}
-                                />
-                            )}
                         </p>
                     )}
                     <div className="flex flex-wrap gap-2">
@@ -79,6 +84,7 @@ export default function ShopShow({
                         <SectionHeading>Daftar harga</SectionHeading>
                         <PriceTable prices={shop.prices} />
                         <p className="text-sm text-muted-foreground">
+                            <VerifiedIcon className="mr-1 inline size-4 align-text-bottom" />
                             <span className="font-medium text-foreground">
                                 Terverifikasi
                             </span>{' '}

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PaperSize;
 use App\Enums\PriceSource;
 use App\Enums\ShopService;
 use App\Models\PriceList;
@@ -82,4 +83,17 @@ test('a starting price note on the detail page does not repeat that it is a star
     $this->get("/shops/{$shop->slug}")->assertInertia(fn (Assert $page) => $page
         ->where('shop.prices.0.note', null)
         ->where('shop.prices.0.startsFrom', true));
+});
+
+test('the detail page lists prices in the same order as the comparison table', function () {
+    $shop = Shop::factory()->create();
+    PriceList::factory()->for($shop)->create(['service' => ShopService::Laminating, 'paper_size' => PaperSize::A4, 'color_mode' => null]);
+    PriceList::factory()->for($shop)->create(['service' => ShopService::Print, 'paper_size' => PaperSize::A3]);
+    PriceList::factory()->for($shop)->create(['service' => ShopService::Print, 'paper_size' => PaperSize::A4]);
+
+    $this->get("/shops/{$shop->slug}")->assertInertia(fn (Assert $page) => $page
+        ->where('shop.prices.0.service', 'Print')
+        ->where('shop.prices.0.paperSize', 'a4')
+        ->where('shop.prices.1.paperSize', 'a3')
+        ->where('shop.prices.2.service', 'Laminating'));
 });

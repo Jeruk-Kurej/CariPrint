@@ -88,7 +88,7 @@ class ShopDirectory
             'services' => $shop->services->map(fn ($service) => $service->name)->values(),
             'startingPrice' => $startingPrice['price'] ?? null,
             'startingPriceSource' => $startingPrice['source'] ?? null,
-            'prices' => $shop->priceLists->map(fn (PriceList $p) => [
+            'prices' => $shop->priceLists->sortBy(fn (PriceList $p) => $p->listingOrder())->map(fn (PriceList $p) => [
                 'service' => $p->service->name,
                 'paperSize' => $p->paper_size?->value,
                 'colorMode' => $p->color_mode?->value,

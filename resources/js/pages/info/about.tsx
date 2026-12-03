@@ -47,7 +47,7 @@ export default function About() {
                         telepon, dan jam buka tempat berasal dari Google Maps.
                         Harga yang belum dikonfirmasi pemilik tempat masih
                         berupa perkiraan, dan yang sudah dikonfirmasi bertanda
-                        Terverifikasi.
+                        centang hijau.
                     </p>
                 </Section>
 

@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { Clock, MapPin, MessageCircle } from 'lucide-react';
 import { OpenStatusBadge } from '@/components/directory/open-status-badge';
-import { PriceSourceBadge } from '@/components/directory/price-source-badge';
+import { SourcedPrice } from '@/components/directory/price-source-badge';
 import { formatDistance, formatRupiah } from '@/lib/format';
 import { serviceLabel } from '@/lib/labels';
 import { whatsappUrl } from '@/lib/whatsapp';
@@ -79,19 +79,20 @@ export function EstimateRow({ shop }: { shop: Estimate }) {
             </div>
             <div className="flex shrink-0 flex-col items-end gap-2">
                 {shop.total !== null && (
-                    <span
-                        className={`rounded-sm px-1.5 font-display text-lg font-bold tabular-nums ${shop.cheapest ? 'bg-highlight text-highlight-foreground' : ''}`}
+                    <SourcedPrice
+                        source={shop.isEstimated ? 'estimated' : 'verified'}
                     >
-                        {shop.isMinimum && (
-                            <span className="mr-1 text-xs font-normal text-muted-foreground">
-                                mulai
-                            </span>
-                        )}
-                        {formatRupiah(shop.total)}
-                    </span>
-                )}
-                {shop.total !== null && shop.isEstimated && (
-                    <PriceSourceBadge source="estimated" />
+                        <span
+                            className={`rounded-sm px-1.5 font-display text-lg font-bold tabular-nums ${shop.cheapest ? 'bg-highlight text-highlight-foreground' : ''}`}
+                        >
+                            {shop.isMinimum && (
+                                <span className="mr-1 text-xs font-normal text-muted-foreground">
+                                    mulai
+                                </span>
+                            )}
+                            {formatRupiah(shop.total)}
+                        </span>
+                    </SourcedPrice>
                 )}
                 {shop.whatsapp && shop.whatsappMessage && (
                     <a
