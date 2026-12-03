@@ -9,7 +9,7 @@ import type { ShopSummary } from '@/types';
 const notes = [
     {
         title: 'Bandingkan harga',
-        text: 'Harga print, fotokopi, dan jilid dari semua tempat dalam satu tabel.',
+        text: 'Print, fotokopi, dan jilid yang harganya sudah terverifikasi, dalam satu tabel.',
         href: compareIndex().url,
         paper: 'bg-note-yellow -rotate-1',
     },

@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useEffect, useRef } from 'react';
-import { CITRALAND_CENTER } from '@/lib/map';
+import { CITRALAND_CENTER, nearestToCenter } from '@/lib/map';
 import { markerColor, markerRingColor } from '@/lib/map-colors';
 import type { ShopSummary } from '@/types';
 
@@ -26,6 +26,7 @@ export function ShopMap({
 }: Props) {
     const containerRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<L.Map | null>(null);
+    const initialShopsRef = useRef(shops);
 
     useEffect(() => {
         if (!containerRef.current) {
@@ -46,6 +47,17 @@ export function ShopMap({
                     'Tiles &copy; <a href="https://www.esri.com">Esri</a> &mdash; Esri, DeLorme, NAVTEQ, and the GIS User Community',
             },
         ).addTo(map);
+
+        const nearby = nearestToCenter(initialShopsRef.current);
+
+        if (nearby.length > 0) {
+            map.fitBounds(nearby, {
+                paddingTopLeft: [56, 24],
+                paddingBottomRight: [24, 48],
+                maxZoom: 15,
+                animate: false,
+            });
+        }
 
         mapRef.current = map;
 
@@ -87,6 +99,7 @@ export function ShopMap({
                     permanent: isSelected,
                     direction: 'top',
                     offset: [0, -8],
+                    className: 'w-max max-w-48 text-center whitespace-normal!',
                 })
                 .on('click', () => onSelect?.(shop.id))
                 .addTo(markers);
