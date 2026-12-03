@@ -10,6 +10,7 @@ import type { AiQuotaStatus } from '@/components/agent/quota-note';
 import { SpecSlip } from '@/components/agent/spec-slip';
 import type { PrintSpec } from '@/components/agent/spec-slip';
 import { Fastener } from '@/components/directory/flyer-parts';
+import { Mascot } from '@/components/mascot';
 import { PageTitle } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -90,59 +91,69 @@ export default function AgentIndex({
                     </p>
                 </header>
 
-                <form
-                    onSubmit={submit}
-                    className="relative flex max-w-2xl flex-col gap-3 rounded-sm bg-note-yellow p-5 paper-shadow sm:p-6"
-                >
-                    <Fastener id={2} />
-                    <ExamplePrompts
-                        hasPdf={pdf.pages !== null}
-                        onPick={fillRequest}
-                    />
-                    <textarea
-                        ref={textarea}
-                        value={request}
-                        onChange={(event) => setRequest(event.target.value)}
-                        maxLength={500}
-                        rows={3}
-                        placeholder={
-                            pdf.pages !== null
-                                ? 'Misalnya: print semua hitam putih, warna hanya yang perlu, jilid spiral'
-                                : 'Misalnya: print 20 halaman hitam putih A4, 2 rangkap, jilid spiral'
-                        }
-                        className="rounded-md border bg-card p-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        aria-label="Kebutuhan cetak"
-                        aria-invalid={error !== null}
-                    />
-                    <PdfAttachment pdf={pdf} />
-                    {error && (
-                        <p role="alert" className="text-sm text-destructive">
-                            {error}
-                        </p>
-                    )}
-                    <Button
-                        type="submit"
-                        size="lg"
-                        className="min-h-11"
-                        disabled={
-                            request.trim() === '' || processing || pdf.reading
-                        }
+                <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,42rem)_1fr]">
+                    <form
+                        onSubmit={submit}
+                        className="relative flex max-w-2xl flex-col gap-3 rounded-sm bg-note-yellow p-5 paper-shadow sm:p-6"
                     >
-                        {processing && <Spinner />}
-                        {processing ? 'Menghitung biaya...' : 'Hitung biaya'}
-                    </Button>
-                    <QuotaNote quota={quota} />
-                    {location.status !== 'granted' && (
-                        <p
-                            aria-live="polite"
-                            className="text-sm text-foreground/70"
+                        <Fastener id={2} />
+                        <ExamplePrompts
+                            hasPdf={pdf.pages !== null}
+                            onPick={fillRequest}
+                        />
+                        <textarea
+                            ref={textarea}
+                            value={request}
+                            onChange={(event) => setRequest(event.target.value)}
+                            maxLength={500}
+                            rows={3}
+                            placeholder={
+                                pdf.pages !== null
+                                    ? 'Misalnya: print semua hitam putih, warna hanya yang perlu, jilid spiral'
+                                    : 'Misalnya: print 20 halaman hitam putih A4, 2 rangkap, jilid spiral'
+                            }
+                            className="rounded-md border bg-card p-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            aria-label="Kebutuhan cetak"
+                            aria-invalid={error !== null}
+                        />
+                        <PdfAttachment pdf={pdf} />
+                        {error && (
+                            <p
+                                role="alert"
+                                className="text-sm text-destructive"
+                            >
+                                {error}
+                            </p>
+                        )}
+                        <Button
+                            type="submit"
+                            size="lg"
+                            className="min-h-11"
+                            disabled={
+                                request.trim() === '' ||
+                                processing ||
+                                pdf.reading
+                            }
                         >
-                            {location.status === 'loading'
-                                ? 'Mencari lokasimu. Jarak tampil kalau lokasi diizinkan.'
-                                : 'Lokasi tidak aktif, jadi jaraknya tidak muncul.'}
-                        </p>
-                    )}
-                </form>
+                            {processing && <Spinner />}
+                            {processing
+                                ? 'Menghitung biaya...'
+                                : 'Hitung biaya'}
+                        </Button>
+                        <QuotaNote quota={quota} />
+                        {location.status !== 'granted' && (
+                            <p
+                                aria-live="polite"
+                                className="text-sm text-foreground/70"
+                            >
+                                {location.status === 'loading'
+                                    ? 'Mencari lokasimu. Jarak tampil kalau lokasi diizinkan.'
+                                    : 'Lokasi tidak aktif, jadi jaraknya tidak muncul.'}
+                            </p>
+                        )}
+                    </form>
+                    <Mascot className="hidden w-60 justify-self-center lg:block" />
+                </div>
 
                 {spec && (
                     <section className="flex max-w-2xl flex-col gap-3">
