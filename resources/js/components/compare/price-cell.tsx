@@ -36,7 +36,7 @@ export function PriceCell({
                 </span>
             </span>
             {mark?.note && (
-                <span className="block w-24 px-1.5 text-xs leading-snug whitespace-normal text-muted-foreground md:w-36">
+                <span className="-mt-2 block w-28 px-1.5 text-xs leading-snug whitespace-normal text-muted-foreground md:w-36">
                     {mark.note}
                 </span>
             )}

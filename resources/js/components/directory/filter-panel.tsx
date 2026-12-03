@@ -76,14 +76,18 @@ export function FilterPanel({
                 value={filters.priceChoice}
                 onChange={filters.update}
             />
-            {(choice !== '' || filters.sort === 'price') && (
-                <p aria-live="polite" className="text-xs text-muted-foreground">
-                    {pricedCount} dari {filters.visibleShops.length} tempat
-                    punya harga print{choice && ` ${choice}`}. Sisanya tetap
-                    tampil
-                    {filters.sort === 'price' && ' di bagian bawah'}.
-                </p>
-            )}
+            {(choice !== '' || filters.sort === 'price') &&
+                pricedCount < filters.visibleShops.length && (
+                    <p
+                        aria-live="polite"
+                        className="text-xs text-muted-foreground"
+                    >
+                        {pricedCount} dari {filters.visibleShops.length} tempat
+                        punya harga print{choice && ` ${choice}`}. Sisanya tetap
+                        tampil
+                        {filters.sort === 'price' && ' di bagian bawah'}.
+                    </p>
+                )}
             {(serviceChips.length > 1 || filters.services.length > 0) && (
                 <ChipRow label="Layanan yang tersedia">
                     {serviceChips.map((group) => (
