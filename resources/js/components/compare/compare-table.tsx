@@ -19,6 +19,10 @@ import type { OpenState } from '@/types';
 
 const PAGE_SIZE = 50;
 
+/** Lebar kolom nama dan posisi menempel judul layanan harus diubah berpasangan. */
+const NAME_WIDTH = 'w-24 md:w-56';
+const GROUP_LABEL_OFFSET = 'left-30 md:left-68';
+
 export type CompareShop = {
     id: number;
     name: string;
@@ -63,20 +67,26 @@ export function CompareTable({
                                 <th
                                     scope="col"
                                     rowSpan={2}
-                                    className="sticky left-0 z-10 min-w-36 bg-muted px-3 py-2 align-bottom font-medium text-muted-foreground md:min-w-56 md:px-4"
+                                    className="sticky left-0 z-10 bg-muted px-2 py-2 align-bottom font-medium text-muted-foreground md:px-4"
                                 >
-                                    {shopIndices.length} tempat
+                                    <span className={`block ${NAME_WIDTH}`}>
+                                        {shopIndices.length} tempat
+                                    </span>
                                 </th>
                                 {serviceGroups(rows).map((group) => (
                                     <th
                                         key={group.key}
                                         scope="colgroup"
                                         colSpan={group.span}
-                                        className="border-l px-3 pt-3 pb-1 font-display font-semibold whitespace-nowrap text-foreground md:px-4"
+                                        className="border-l px-2 pt-3 pb-1 font-display font-semibold whitespace-nowrap text-foreground md:px-4"
                                     >
-                                        {serviceLabel(group.service)}{' '}
-                                        <span className="font-sans text-xs font-normal text-muted-foreground">
-                                            {unitLabel(group.unit)}
+                                        <span
+                                            className={`sticky inline-block ${GROUP_LABEL_OFFSET}`}
+                                        >
+                                            {serviceLabel(group.service)}{' '}
+                                            <span className="font-sans text-xs font-normal text-muted-foreground">
+                                                {unitLabel(group.unit)}
+                                            </span>
                                         </span>
                                     </th>
                                 ))}
@@ -86,7 +96,7 @@ export function CompareTable({
                                     <th
                                         key={rowKey(row)}
                                         scope="col"
-                                        className="min-w-24 px-3 pb-2 text-xs font-normal text-muted-foreground md:px-4 md:whitespace-nowrap"
+                                        className="min-w-24 px-2 pb-2 text-xs font-normal text-muted-foreground md:px-4 md:whitespace-nowrap"
                                     >
                                         {rowDetail(row)}
                                     </th>
@@ -104,7 +114,7 @@ export function CompareTable({
                                     >
                                         <th
                                             scope="row"
-                                            className="sticky left-0 z-10 bg-card px-3 py-2 text-left font-normal transition-colors group-hover:bg-secondary md:px-4"
+                                            className="sticky left-0 z-10 bg-card px-2 py-2 text-left font-normal transition-colors group-hover:bg-secondary md:px-4"
                                         >
                                             <div className="flex flex-col items-start gap-1">
                                                 <Link
@@ -114,9 +124,9 @@ export function CompareTable({
                                                         }).url
                                                     }
                                                     title={shop.name}
-                                                    className="flex min-h-11 max-w-56 items-center font-display font-semibold text-foreground hover:underline"
+                                                    className={`flex min-h-11 items-center font-display font-semibold text-foreground hover:underline ${NAME_WIDTH}`}
                                                 >
-                                                    <span className="line-clamp-2">
+                                                    <span className="line-clamp-3 break-words md:line-clamp-2">
                                                         {shop.name}
                                                     </span>
                                                 </Link>
@@ -130,7 +140,7 @@ export function CompareTable({
                                         {rows.map((row, rowIndex) => (
                                             <td
                                                 key={rowKey(row)}
-                                                className="px-3 py-2 text-left whitespace-nowrap tabular-nums md:px-4"
+                                                className="px-2 py-2 text-left whitespace-nowrap tabular-nums md:px-4"
                                             >
                                                 <PriceCell
                                                     price={

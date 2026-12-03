@@ -9,6 +9,7 @@ import { ChipRow } from '@/components/chip-row';
 import { FilterChip } from '@/components/filter-chip';
 import { SegmentedControl } from '@/components/segmented-control';
 import { SwitchField } from '@/components/switch-field';
+import { useIsMobile } from '@/hooks/use-mobile';
 import type { CompareRow } from '@/lib/compare';
 import { matchesShopQuery } from '@/lib/shop-search';
 import { index as directory } from '@/routes/directory';
@@ -55,7 +56,16 @@ export default function CompareIndex({
     rows,
     withoutVerifiedPrices,
 }: Props) {
-    const [serviceFilter, setServiceFilter] = useState<ServiceFilter>('all');
+    const isMobile = useIsMobile();
+    const [chosenService, setServiceFilter] = useState<ServiceFilter | null>(
+        null,
+    );
+    // Di HP semua layanan terlalu lebar, jadi tabelnya dibuka di Print A4 sampai pengguna memilih sendiri.
+    const serviceFilter =
+        chosenService ??
+        (isMobile && rows.some((row) => matchesService(row, 'print-a4'))
+            ? 'print-a4'
+            : 'all');
     const [colorFilter, setColorFilter] = useState<ColorFilter>('all');
     const [onlyOpen, setOnlyOpen] = useState(false);
     const [query, setQuery] = useState('');
