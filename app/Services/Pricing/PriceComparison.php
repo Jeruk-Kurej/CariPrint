@@ -26,20 +26,20 @@ class PriceComparison
      * Shops with at least one verified price come first, so estimates never bury the surveyed ones. How many
      * published shops have no prices yet is returned too, so the page can say so.
      *
-     * @return array{shops: array<int, array{id: int, name: string, address: string, slug: string, openState: string}>, rows: list<array<string, mixed>>, withoutPrices: int}
+     * @return array{shops: array<int, array{id: int, name: string, address: string, slug: string, openState: string, estimatedOnly: bool}>, rows: list<array<string, mixed>>, withoutPrices: int}
      */
     public function forAllShops(): array
     {
         return [
             ...$this->build(Shop::published()->has('priceLists')->with('priceLists')->orderBy('name')->get()
-                ->sortBy(fn (Shop $shop): int => $shop->priceLists->every->isEstimated() ? 1 : 0)),
+                ->sortBy(fn (Shop $shop): bool => $this->hasOnlyEstimates($shop))),
             'withoutPrices' => Shop::published()->doesntHave('priceLists')->count(),
         ];
     }
 
     /**
      * @param  Collection<int, Shop>  $shops
-     * @return array{shops: array<int, array{id: int, name: string, address: string, slug: string, openState: string}>, rows: list<array<string, mixed>>}
+     * @return array{shops: array<int, array{id: int, name: string, address: string, slug: string, openState: string, estimatedOnly: bool}>, rows: list<array<string, mixed>>}
      */
     public function build(Collection $shops): array
     {
@@ -72,6 +72,7 @@ class PriceComparison
                 'address' => $shop->address,
                 'slug' => $shop->slug,
                 'openState' => $this->openingStatus->evaluate($shop->opening_hours ?? [], $now)->state->value,
+                'estimatedOnly' => $this->hasOnlyEstimates($shop),
             ])->all(),
             'rows' => array_map(fn (array $row) => [
                 'service' => $row['price']->service->name,
@@ -83,6 +84,11 @@ class PriceComparison
                 'cheapest' => $this->cheapestColumns($row['prices'], $row['marks']),
             ], $rows),
         ];
+    }
+
+    private function hasOnlyEstimates(Shop $shop): bool
+    {
+        return $shop->priceLists->isNotEmpty() && $shop->priceLists->every(fn (PriceList $price) => $price->isEstimated());
     }
 
     /**

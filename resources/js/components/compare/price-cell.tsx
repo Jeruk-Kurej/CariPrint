@@ -1,7 +1,7 @@
 import { formatRupiah } from '@/lib/format';
 import type { PriceMark } from '@/lib/compare';
 
-/** Harga terverifikasi tampil tebal. Harga perkiraan lebih redup dan selalu diberi tulisan "Perkiraan". */
+/** Harga terverifikasi tampil tebal. Harga perkiraan lebih redup dan diawali tanda ≈. */
 export function PriceCell({
     price,
     mark,
@@ -20,29 +20,30 @@ export function PriceCell({
         : 'font-bold';
 
     return (
-        <span className="flex flex-col items-start">
-            <span
-                className={`rounded-sm px-1.5 font-display text-lg ${tone} ${cheapest ? 'bg-highlight text-highlight-foreground' : ''}`}
-            >
-                {mark?.startsFrom && (
-                    <span className="mr-1 text-xs font-normal text-muted-foreground">
-                        mulai
-                    </span>
-                )}
-                {formatRupiah(price)}
-                {mark?.note && (
-                    <>
-                        <span aria-hidden>*</span>
-                        <span className="sr-only">, catatan: {mark.note}</span>
-                    </>
-                )}
-                {cheapest && <span className="sr-only">, paling murah</span>}
-            </span>
-            {mark?.estimated && (
-                <span className="px-1.5 text-xs text-price-estimated">
-                    Perkiraan
+        <span
+            className={`inline-block rounded-sm px-1.5 font-display text-lg ${tone} ${cheapest ? 'bg-highlight text-highlight-foreground' : ''}`}
+        >
+            {mark?.startsFrom && (
+                <span className="mr-1 text-xs font-normal text-muted-foreground">
+                    mulai
                 </span>
             )}
+            {mark?.estimated && (
+                <>
+                    <span aria-hidden className="mr-0.5">
+                        ≈
+                    </span>
+                    <span className="sr-only">perkiraan </span>
+                </>
+            )}
+            {formatRupiah(price)}
+            {mark?.note && (
+                <>
+                    <span aria-hidden>*</span>
+                    <span className="sr-only">, catatan: {mark.note}</span>
+                </>
+            )}
+            {cheapest && <span className="sr-only">, paling murah</span>}
         </span>
     );
 }

@@ -57,5 +57,7 @@ test('compare page lists shops with verified prices before shops with only estim
 
     $this->get('/bandingkan')->assertInertia(fn (Assert $page) => $page
         ->where('shops.0.name', 'Zeta Print')
-        ->where('shops.1.name', 'Alfa Print'));
+        ->where('shops.0.estimatedOnly', false)
+        ->where('shops.1.name', 'Alfa Print')
+        ->where('shops.1.estimatedOnly', true));
 });

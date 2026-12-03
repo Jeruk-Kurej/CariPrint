@@ -74,14 +74,9 @@ export default function CompareIndex({ shops, rows, withoutPrices }: Props) {
             <main className="flex w-full flex-col gap-6 px-4 py-8 sm:py-12">
                 <header className="flex flex-col gap-2">
                     <PageTitle>Bandingkan harga</PageTitle>
-                    <p className="max-w-2xl text-muted-foreground">
-                        Harga terverifikasi yang termurah di tiap layanan diberi
-                        warna kuning.
-                    </p>
                     {withoutPrices > 0 && (
                         <p className="max-w-2xl text-sm text-muted-foreground">
-                            {withoutPrices} tempat print lain belum punya daftar
-                            harga, jadi tidak ikut dibandingkan. Lihat semuanya
+                            {withoutPrices} tempat lain belum punya harga. Lihat
                             di{' '}
                             <Link
                                 href={directory().url}
@@ -155,13 +150,6 @@ export default function CompareIndex({ shops, rows, withoutPrices }: Props) {
                                 rows={visibleRows}
                             />
                         )}
-
-                        <p className="text-sm text-muted-foreground">
-                            Harga bertulisan Perkiraan belum dikonfirmasi ke
-                            tempat print, jadi bisa berbeda di lokasi. Tanggal
-                            pembaruan harga bisa dilihat di halaman detail
-                            tempat print.
-                        </p>
                     </>
                 )}
             </main>
