@@ -9,6 +9,7 @@ readonly class PriceLine
         public int $unitPrice,
         public int $quantity,
         public bool $startsFrom = false,
+        public bool $estimated = false,
     ) {}
 
     public function subtotal(): int

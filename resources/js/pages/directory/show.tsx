@@ -4,6 +4,7 @@ import { DirectionsButton } from '@/components/directory/directions-button';
 import { Fastener, paperFor } from '@/components/directory/flyer-parts';
 import { OpenStatusLine } from '@/components/directory/open-status-line';
 import { OpeningHoursList } from '@/components/directory/opening-hours-list';
+import { PriceSourceBadge } from '@/components/directory/price-source-badge';
 import { PriceTable } from '@/components/directory/price-table';
 import { ReportShop } from '@/components/directory/report-shop';
 import type { ReportingOptions } from '@/components/directory/report-shop';
@@ -24,7 +25,7 @@ export default function ShopShow({
     shop: ShopDetail;
     reporting: ReportingOptions;
 }) {
-    const { startingPrice } = shop;
+    const { startingPrice, startingPriceSource } = shop;
 
     return (
         <>
@@ -52,6 +53,11 @@ export default function ShopShow({
                             <span className="rounded-sm bg-highlight px-2 font-display text-3xl font-extrabold tabular-nums">
                                 {formatRupiah(startingPrice)}
                             </span>
+                            {startingPriceSource && (
+                                <PriceSourceBadge
+                                    source={startingPriceSource}
+                                />
+                            )}
                         </p>
                     )}
                     <div className="flex flex-wrap gap-2">

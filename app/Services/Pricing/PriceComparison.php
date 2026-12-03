@@ -23,14 +23,16 @@ class PriceComparison
 
     /**
      * Only shops with a price list are lined up: a column of dashes would bury the shops that can be compared.
-     * How many published shops have no prices yet is returned too, so the page can say so.
+     * Shops with at least one verified price come first, so estimates never bury the surveyed ones. How many
+     * published shops have no prices yet is returned too, so the page can say so.
      *
      * @return array{shops: array<int, array{id: int, name: string, address: string, slug: string, openState: string}>, rows: list<array<string, mixed>>, withoutPrices: int}
      */
     public function forAllShops(): array
     {
         return [
-            ...$this->build(Shop::published()->has('priceLists')->with('priceLists')->orderBy('name')->get()),
+            ...$this->build(Shop::published()->has('priceLists')->with('priceLists')->orderBy('name')->get()
+                ->sortBy(fn (Shop $shop): int => $shop->priceLists->every->isEstimated() ? 1 : 0)),
             'withoutPrices' => Shop::published()->doesntHave('priceLists')->count(),
         ];
     }
@@ -54,9 +56,9 @@ class PriceComparison
 
                 if ($current === null || $price->price < $current) {
                     $rows[$key]['prices'][$column] = $price->price;
-                    $rows[$key]['marks'][$column] = $price->note === null && ! $price->is_starting_price
+                    $rows[$key]['marks'][$column] = $price->note === null && ! $price->is_starting_price && ! $price->isEstimated()
                         ? null
-                        : ['note' => $price->note, 'startsFrom' => $price->is_starting_price];
+                        : ['note' => $price->note, 'startsFrom' => (bool) $price->is_starting_price, 'estimated' => $price->isEstimated()];
                 }
             }
         }
@@ -84,15 +86,16 @@ class PriceComparison
     }
 
     /**
-     * A "starts from" price is only a lower bound, so it can neither be the cheapest nor hide a real price.
+     * A "starts from" price is only a lower bound and an estimate is not a confirmed price, so neither can be the
+     * cheapest nor hide a real price.
      *
      * @param  array<int, int|null>  $prices
-     * @param  array<int, array{note: string|null, startsFrom: bool}|null>  $marks
+     * @param  array<int, array{note: string|null, startsFrom: bool, estimated: bool}|null>  $marks
      * @return list<int>
      */
     private function cheapestColumns(array $prices, array $marks): array
     {
-        $available = array_filter($prices, fn (?int $price, int $column) => $price !== null && ! ($marks[$column]['startsFrom'] ?? false), ARRAY_FILTER_USE_BOTH);
+        $available = array_filter($prices, fn (?int $price, int $column) => $price !== null && ! ($marks[$column]['startsFrom'] ?? false) && ! ($marks[$column]['estimated'] ?? false), ARRAY_FILTER_USE_BOTH);
 
         if (count($available) < 2) {
             return [];

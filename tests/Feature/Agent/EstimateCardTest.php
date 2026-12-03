@@ -15,7 +15,7 @@ beforeEach(function () {
 
 test('every shop that shares the lowest total is flagged as cheapest', function () {
     foreach (['Alfa Print' => 500, 'Beta Print' => 500, 'Gama Print' => 700] as $name => $price) {
-        PriceList::factory()->for(Shop::factory()->create(['name' => $name]))->create(['price' => $price]);
+        PriceList::factory()->for(Shop::factory()->create(['name' => $name]))->verified()->create(['price' => $price]);
     }
 
     $this->post('/agent', ['request' => 'print 10 halaman'])
@@ -78,4 +78,17 @@ test('no message is made for a shop without a number or one that cannot price th
         ->assertInertia(fn (Assert $page) => $page
             ->where('estimates.0.whatsappMessage', null)
             ->where('estimates.1.whatsappMessage', null));
+});
+
+test('an estimated total is marked, listed after verified ones and never called cheapest', function () {
+    PriceList::factory()->for(Shop::factory()->create(['name' => 'Kira Print']))->create(['price' => 200]);
+    PriceList::factory()->for(Shop::factory()->create(['name' => 'Cek Print']))->verified()->create(['price' => 500]);
+
+    $this->post('/agent', ['request' => 'print 10 halaman'])
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('estimates.0.name', 'Cek Print')
+            ->where('estimates.0.isEstimated', false)
+            ->where('estimates.0.cheapest', true)
+            ->where('estimates.1.isEstimated', true)
+            ->where('estimates.1.cheapest', false));
 });

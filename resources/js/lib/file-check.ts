@@ -6,6 +6,7 @@ export type ColorSavings = {
     chosenTotal: number;
     allColorTotal: number;
     allBlackWhiteTotal: number;
+    estimated: boolean;
     saving: number;
 };
 

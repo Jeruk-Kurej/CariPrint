@@ -2,6 +2,7 @@
 
 use App\Enums\ColorMode;
 use App\Enums\PaperSize;
+use App\Enums\PriceSource;
 use App\Enums\PriceUnit;
 use App\Enums\ShopService;
 use App\Services\Pricing\ColorSavings;
@@ -38,6 +39,7 @@ test('the saving is the colour price of the pages the user moves to black and wh
         'allColorTotal' => 5 * 500 + 5 * 1500,
         'allBlackWhiteTotal' => 10 * 500,
         'saving' => 3000,
+        'estimated' => false,
     ]);
 });
 
@@ -80,4 +82,13 @@ test('choosing colour for a page that had none costs extra', function () {
     $result = savings()->fromShops(collect([printShop('Print A', 500, 1500)]), 10, [1, 2, 3], [1, 2]);
 
     expect($result['saving'])->toBe(-1000);
+});
+
+test('a shop with verified prices is named before a cheaper one that is only estimated', function () {
+    $estimated = printShop('Perkiraan', 200, 800);
+    $estimated->priceLists->each(fn ($price) => $price->source = PriceSource::Estimated);
+
+    $result = savings()->fromShops(collect([$estimated, printShop('Dicek', 500, 1500)]), totalPages: 10, chosenColorPages: [1], coloredPages: [1, 2]);
+
+    expect($result['shop'])->toBe('Dicek')->and($result['estimated'])->toBeFalse();
 });

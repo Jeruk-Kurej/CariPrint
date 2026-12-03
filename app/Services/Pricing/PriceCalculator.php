@@ -32,7 +32,7 @@ class PriceCalculator
 
             $price === null
                 ? $missing[] = $spec->binding->value
-                : $lines[] = new PriceLine($spec->binding->label(), $price->price, $spec->copies, $price->is_starting_price);
+                : $lines[] = new PriceLine($spec->binding->label(), $price->price, $spec->copies, (bool) $price->is_starting_price, $price->isEstimated());
         }
 
         return new PriceBreakdown($lines, $missing);
@@ -54,7 +54,7 @@ class PriceCalculator
 
         $paper = strtoupper($spec->paperSize->value);
 
-        $lines[] = new PriceLine("$label ({$paper})", $price->price, $pages * $spec->copies, $price->is_starting_price);
+        $lines[] = new PriceLine("$label ({$paper})", $price->price, $pages * $spec->copies, (bool) $price->is_starting_price, $price->isEstimated());
     }
 
     private function find(Shop $shop, ShopService $service, PriceUnit $unit, ?PaperSize $paper, ?ColorMode $mode): ?PriceList

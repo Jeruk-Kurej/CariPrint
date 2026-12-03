@@ -1,10 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { CompareTable } from '@/components/compare/compare-table';
-import type {
-    CompareRow,
-    CompareShop,
-} from '@/components/compare/compare-table';
+import type { CompareShop } from '@/components/compare/compare-table';
 import { EmptyState } from '@/components/directory/empty-state';
 import { PageTitle } from '@/components/page-header';
 import { SearchField } from '@/components/search-field';
@@ -12,6 +9,7 @@ import { ChipRow } from '@/components/chip-row';
 import { FilterChip } from '@/components/filter-chip';
 import { SegmentedControl } from '@/components/segmented-control';
 import { SwitchField } from '@/components/switch-field';
+import type { CompareRow } from '@/lib/compare';
 import { matchesShopQuery } from '@/lib/shop-search';
 import { index as directory } from '@/routes/directory';
 
@@ -77,7 +75,8 @@ export default function CompareIndex({ shops, rows, withoutPrices }: Props) {
                 <header className="flex flex-col gap-2">
                     <PageTitle>Bandingkan harga</PageTitle>
                     <p className="max-w-2xl text-muted-foreground">
-                        Harga termurah di tiap layanan diberi warna kuning.
+                        Harga terverifikasi yang termurah di tiap layanan diberi
+                        warna kuning.
                     </p>
                     {withoutPrices > 0 && (
                         <p className="max-w-2xl text-sm text-muted-foreground">
@@ -158,9 +157,10 @@ export default function CompareIndex({ shops, rows, withoutPrices }: Props) {
                         )}
 
                         <p className="text-sm text-muted-foreground">
-                            Harga di sini masih perkiraan dan bisa berbeda di
-                            lokasi. Sumber dan tanggal pembaruan tiap harga bisa
-                            dilihat di halaman detail tempat print.
+                            Harga bertulisan Perkiraan belum dikonfirmasi ke
+                            tempat print, jadi bisa berbeda di lokasi. Tanggal
+                            pembaruan harga bisa dilihat di halaman detail
+                            tempat print.
                         </p>
                     </>
                 )}

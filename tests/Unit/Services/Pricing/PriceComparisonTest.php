@@ -2,6 +2,7 @@
 
 use App\Enums\ColorMode;
 use App\Enums\PaperSize;
+use App\Enums\PriceSource;
 use App\Enums\PriceUnit;
 use App\Enums\ShopService;
 use App\Models\PriceList;
@@ -83,7 +84,7 @@ test('a note travels with the price it belongs to', function () {
         comparedShop(2, 'Beta', [blackWhiteA4(700)]),
     ]));
 
-    expect($result['rows'][0]['marks'])->toBe([['note' => '1.000 per 2 lembar', 'startsFrom' => false], null])
+    expect($result['rows'][0]['marks'])->toBe([['note' => '1.000 per 2 lembar', 'startsFrom' => false, 'estimated' => false], null])
         ->and($result['rows'][0]['cheapest'])->toBe([0]);
 });
 
@@ -95,5 +96,16 @@ test('a starting price is never flagged as the cheapest', function () {
     ]));
 
     expect($result['rows'][0]['marks'][0]['startsFrom'])->toBeTrue()
+        ->and($result['rows'][0]['cheapest'])->toBe([1]);
+});
+
+test('an estimated price is marked and never flagged as the cheapest', function () {
+    $result = (new PriceComparison)->build(collect([
+        comparedShop(1, 'Alfa', [[...blackWhiteA4(200), 'source' => PriceSource::Estimated]]),
+        comparedShop(2, 'Beta', [blackWhiteA4(500)]),
+        comparedShop(3, 'Gamma', [blackWhiteA4(700)]),
+    ]));
+
+    expect($result['rows'][0]['marks'][0]['estimated'])->toBeTrue()
         ->and($result['rows'][0]['cheapest'])->toBe([1]);
 });

@@ -65,4 +65,9 @@ class PriceList extends Model
             'is_starting_price' => 'boolean',
         ];
     }
+
+    public function isEstimated(): bool
+    {
+        return $this->source === PriceSource::Estimated;
+    }
 }
