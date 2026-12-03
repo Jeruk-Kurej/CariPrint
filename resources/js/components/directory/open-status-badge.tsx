@@ -12,13 +12,30 @@ const styles: Record<OpenState, string> = {
     closed: 'bg-card/70 text-muted-foreground ring-1 ring-foreground/20',
 };
 
+const sizes = {
+    sm: {
+        badge: 'gap-1 px-1.5 py-0.5 text-xs md:gap-1.5 md:px-2.5 md:py-1 md:text-sm',
+        dot: 'size-1.5 md:size-2',
+    },
+    md: { badge: 'gap-1.5 px-2.5 py-1 text-sm', dot: 'size-2' },
+};
+
 /** Status buka sebagai label yang mudah terlihat, warnanya dari token di app.css. */
-export function OpenStatusBadge({ state }: { state: OpenState }) {
+export function OpenStatusBadge({
+    state,
+    size = 'md',
+}: {
+    state: OpenState;
+    size?: keyof typeof sizes;
+}) {
     return (
         <span
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-bold ${styles[state]}`}
+            className={`inline-flex items-center rounded-md font-bold whitespace-nowrap ${sizes[size].badge} ${styles[state]}`}
         >
-            <span className="size-2 rounded-full bg-current" aria-hidden />
+            <span
+                className={`shrink-0 rounded-full bg-current ${sizes[size].dot}`}
+                aria-hidden
+            />
             {labels[state]}
         </span>
     );

@@ -132,6 +132,7 @@ export function CompareTable({
                                                 {shop.openState !== 'open' && (
                                                     <OpenStatusBadge
                                                         state={shop.openState}
+                                                        size="sm"
                                                     />
                                                 )}
                                             </div>
