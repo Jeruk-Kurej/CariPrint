@@ -84,7 +84,7 @@ test('a note travels with the price it belongs to', function () {
         comparedShop(2, 'Beta', [blackWhiteA4(700)]),
     ]));
 
-    expect($result['rows'][0]['marks'])->toBe([['note' => '1.000 per 2 lembar', 'startsFrom' => false, 'estimated' => false], null])
+    expect($result['rows'][0]['marks'])->toBe([['note' => '1.000 per 2 lembar', 'startsFrom' => false], null])
         ->and($result['rows'][0]['cheapest'])->toBe([0]);
 });
 
@@ -99,13 +99,14 @@ test('a starting price is never flagged as the cheapest', function () {
         ->and($result['rows'][0]['cheapest'])->toBe([1]);
 });
 
-test('an estimated price is marked and never flagged as the cheapest', function () {
+test('an estimated price is left out of the table', function () {
+    $f4 = [...blackWhiteA4(200), 'paper_size' => PaperSize::F4, 'source' => PriceSource::Estimated];
+
     $result = (new PriceComparison)->build(collect([
-        comparedShop(1, 'Alfa', [[...blackWhiteA4(200), 'source' => PriceSource::Estimated]]),
+        comparedShop(1, 'Alfa', [[...blackWhiteA4(200), 'source' => PriceSource::Estimated], $f4]),
         comparedShop(2, 'Beta', [blackWhiteA4(500)]),
-        comparedShop(3, 'Gamma', [blackWhiteA4(700)]),
     ]));
 
-    expect($result['rows'][0]['marks'][0]['estimated'])->toBeTrue()
-        ->and($result['rows'][0]['cheapest'])->toBe([1]);
+    expect($result['rows'])->toHaveCount(1)
+        ->and($result['rows'][0]['prices'])->toBe([null, 500]);
 });

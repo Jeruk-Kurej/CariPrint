@@ -47,10 +47,14 @@ function matchesService(row: CompareRow, filter: ServiceFilter): boolean {
 type Props = {
     shops: CompareShop[];
     rows: CompareRow[];
-    withoutPrices: number;
+    withoutVerifiedPrices: number;
 };
 
-export default function CompareIndex({ shops, rows, withoutPrices }: Props) {
+export default function CompareIndex({
+    shops,
+    rows,
+    withoutVerifiedPrices,
+}: Props) {
     const [serviceFilter, setServiceFilter] = useState<ServiceFilter>('all');
     const [colorFilter, setColorFilter] = useState<ColorFilter>('all');
     const [onlyOpen, setOnlyOpen] = useState(false);
@@ -74,10 +78,10 @@ export default function CompareIndex({ shops, rows, withoutPrices }: Props) {
             <main className="flex w-full flex-col gap-6 px-4 py-8 sm:py-12">
                 <header className="flex flex-col gap-2">
                     <PageTitle>Bandingkan harga</PageTitle>
-                    {withoutPrices > 0 && (
+                    {withoutVerifiedPrices > 0 && (
                         <p className="max-w-2xl text-sm text-muted-foreground">
-                            {withoutPrices} tempat lain belum punya harga. Lihat
-                            di{' '}
+                            {withoutVerifiedPrices} tempat lain belum punya
+                            harga terverifikasi. Lihat di{' '}
                             <Link
                                 href={directory().url}
                                 className="-my-3 inline-block py-3 font-medium text-foreground underline"

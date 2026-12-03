@@ -39,8 +39,8 @@ test('information pages are public', function (string $path, string $component) 
     ['/pertanyaan', 'info/faq'],
 ]);
 
-test('compare page lists only shops that have prices and says how many do not', function () {
-    PriceList::factory()->for(Shop::factory()->create(['name' => 'Ada Harga', 'address' => 'Jl. Ngagel 1']))->create();
+test('compare page lists only shops that have verified prices and says how many do not', function () {
+    PriceList::factory()->for(Shop::factory()->create(['name' => 'Ada Harga', 'address' => 'Jl. Ngagel 1']))->verified()->create();
     Shop::factory()->count(2)->create();
     Shop::factory()->draft()->create();
 
@@ -48,16 +48,19 @@ test('compare page lists only shops that have prices and says how many do not', 
         ->has('shops', 1)
         ->where('shops.0.name', 'Ada Harga')
         ->where('shops.0.address', 'Jl. Ngagel 1')
-        ->where('withoutPrices', 2));
+        ->where('withoutVerifiedPrices', 2));
 });
 
-test('compare page lists shops with verified prices before shops with only estimates', function () {
+test('compare page leaves out estimated prices and shops that only have estimates', function () {
+    $surveyed = Shop::factory()->create(['name' => 'Zeta Print']);
+    PriceList::factory()->for($surveyed)->verified()->create(['paper_size' => PaperSize::A4, 'price' => 1000]);
+    PriceList::factory()->for($surveyed)->create(['paper_size' => PaperSize::F4]);
     PriceList::factory()->for(Shop::factory()->create(['name' => 'Alfa Print']))->create();
-    PriceList::factory()->for(Shop::factory()->create(['name' => 'Zeta Print']))->verified()->create();
 
     $this->get('/bandingkan')->assertInertia(fn (Assert $page) => $page
+        ->has('shops', 1)
         ->where('shops.0.name', 'Zeta Print')
-        ->where('shops.0.estimatedOnly', false)
-        ->where('shops.1.name', 'Alfa Print')
-        ->where('shops.1.estimatedOnly', true));
+        ->has('rows', 1)
+        ->where('rows.0.prices', [1000])
+        ->where('withoutVerifiedPrices', 1));
 });
