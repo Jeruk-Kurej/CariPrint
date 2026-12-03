@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { Fastener } from '@/components/directory/flyer-parts';
 import { VerifiedIcon } from '@/components/directory/price-source-badge';
 import { Section } from '@/components/info/section';
+import { Mascot } from '@/components/mascot';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { index as agentIndex } from '@/routes/agent';
@@ -117,6 +118,8 @@ export default function HowItWorks() {
                         </div>
                     </aside>
                 </div>
+
+                <Mascot className="hidden w-52 self-center lg:block" />
             </main>
         </>
     );

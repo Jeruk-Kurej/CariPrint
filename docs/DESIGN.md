@@ -50,10 +50,18 @@ Aturan:
 
 Elemen-elemen ini adalah pengingat tema, bukan hiasan yang berdiri sendiri. Jika di satu halaman terasa terlalu ramai, kurangi jumlah elemennya, jangan menghapus data.
 
+## Maskot
+
+- Tumpukan pamflet bertopi paku payung, memegang kaca pembesar. Gambarnya ada di `public/mascot/` dalam tiga pose: santai, nahan, dan gepeng. Sumbernya di Figma.
+- Hanya untuk mengisi ruang kosong di layar lebar (`lg`). Di HP tidak tampil, karena ruangnya dipakai untuk data.
+- Hanya hiasan: `aria-hidden`, tidak bisa diklik, dan tidak pernah menutupi data. Kalau ruangnya habis, maskot menghilang.
+- Paling banyak satu maskot per halaman. Saat ini ada di Cari tempat (di bawah peta), Asisten cetak, dan Cara kerja.
+
 ## Gerak
 
 - Hanya satu gerakan otomatis: pamflet di hero masuk satu per satu saat halaman dibuka.
-- Gerakan itu mati kalau pengguna memilih "kurangi gerakan" di perangkatnya (`motion-safe`).
+- Maskot di bawah peta Cari tempat ikut bergerak saat halaman digeser: tertekan peta, lalu gepeng, lalu hilang. Gerakan ini mengikuti geseran pengguna, bukan berjalan sendiri.
+- Semua gerakan mati kalau pengguna memilih "kurangi gerakan" di perangkatnya (`motion-safe`). Maskot lalu hanya tampil diam saat ruangnya cukup.
 
 ## Responsif
 

@@ -1,10 +1,11 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EmptyState } from '@/components/directory/empty-state';
 import { FilterPanel } from '@/components/directory/filter-panel';
 import { ShopList } from '@/components/directory/shop-list';
 import { ShopMap } from '@/components/directory/shop-map';
 import { PageTitle } from '@/components/page-header';
+import { SqueezedMascot } from '@/components/squeezed-mascot';
 import { Button } from '@/components/ui/button';
 import { useDirectoryFilters } from '@/hooks/use-directory-filters';
 import { useGeolocation } from '@/hooks/use-geolocation';
@@ -21,6 +22,8 @@ export default function DirectoryIndex({ shops }: Props) {
     const location = useGeolocation();
     const { selectedId, select } = useSelectedShop();
     const [sorting, setSorting] = useState(false);
+    const results = useRef<HTMLDivElement>(null);
+    const mapPanel = useRef<HTMLDivElement>(null);
 
     const hasDistance = location.status === 'granted';
     const filters = useDirectoryFilters(shops, hasDistance);
@@ -96,7 +99,10 @@ export default function DirectoryIndex({ shops }: Props) {
                             locationStatus={location.status}
                         />
 
-                        <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+                        <div
+                            ref={results}
+                            className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]"
+                        >
                             {filters.visibleShops.length === 0 ? (
                                 <EmptyState
                                     title="Tidak ada yang cocok"
@@ -120,12 +126,17 @@ export default function DirectoryIndex({ shops }: Props) {
                             )}
                             <div
                                 id="peta-tempat"
+                                ref={mapPanel}
                                 className="lg:sticky lg:top-20"
                             >
                                 <ShopMap
                                     shops={shops}
                                     selectedId={selectedId}
                                     onSelect={select}
+                                />
+                                <SqueezedMascot
+                                    ceiling={mapPanel}
+                                    floor={results}
                                 />
                             </div>
                         </div>
