@@ -16,7 +16,7 @@ export function PriceCell({
 
     return (
         <span
-            className={`inline-block rounded-sm px-1.5 font-display text-lg font-bold ${cheapest ? 'bg-highlight text-highlight-foreground' : ''}`}
+            className={`inline-block rounded-sm px-1.5 font-display text-base font-bold md:text-lg ${cheapest ? 'bg-highlight text-highlight-foreground' : ''}`}
         >
             {mark?.startsFrom && (
                 <span className="mr-1 text-xs font-normal text-muted-foreground">
