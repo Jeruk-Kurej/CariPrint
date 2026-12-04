@@ -37,3 +37,11 @@ test('page positions are written when the user pointed at specific pages', funct
     expect($message)->toContain('- 4 halaman hitam-putih (hal. 4-6, 9)')
         ->toContain('- 3 halaman warna (hal. 1-3)');
 });
+
+test('without a total the message asks the shop for the price', function () {
+    $message = (new WhatsAppMessage)->compose(new PrintSpec(PaperSize::A4, bwPages: 10, colorPages: 0), null);
+
+    expect($message)->toContain('- 10 halaman hitam-putih')
+        ->toContain('Boleh minta info total harganya, kak?')
+        ->not->toContain('Rp');
+});

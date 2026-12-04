@@ -16,7 +16,10 @@ class WhatsAppMessage
         'hardcover_binding' => 'jilid hardcover',
     ];
 
-    public function compose(PrintSpec $spec, int $total): string
+    /**
+     * Without a total (a needed price is not listed yet), the message asks the shop for the price instead.
+     */
+    public function compose(PrintSpec $spec, ?int $total): string
     {
         $lines = [
             'Halo kak, aku mau print dengan detail begini ya:',
@@ -30,7 +33,9 @@ class WhatsAppMessage
         }
 
         $lines[] = '';
-        $lines[] = 'Kalau dihitung dari daftar harga di CariPrint, totalnya sekitar '.$this->rupiah($total).'. Masih sesuai ya, kak?';
+        $lines[] = $total === null
+            ? 'Boleh minta info total harganya, kak?'
+            : 'Kalau dihitung dari daftar harga di CariPrint, totalnya sekitar '.$this->rupiah($total).'. Masih sesuai ya, kak?';
         $lines[] = 'Makasih banyak!';
 
         return implode("\n", $lines);
