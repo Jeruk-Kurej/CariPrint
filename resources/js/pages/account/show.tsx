@@ -1,11 +1,13 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { AvatarSticker } from '@/components/account-menu';
 import { DeleteAccount } from '@/components/account/delete-account';
+import { HistoryList } from '@/components/account/history-list';
 import { SuggestionStatusBadge } from '@/components/account/suggestion-status-badge';
 import { EmptyState } from '@/components/directory/empty-state';
 import { Fastener } from '@/components/directory/flyer-parts';
 import { SectionHeading } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
+import { historyOwner } from '@/lib/agent-history';
 import { adminUrl } from '@/lib/navigation';
 import { show } from '@/routes/directory';
 import { logout } from '@/routes';
@@ -40,7 +42,7 @@ type Props = {
     isAdmin: boolean;
 };
 
-/** Halaman akun: sapaan di kertas catatan, lalu usulan tempat yang pernah dikirim beserta statusnya. */
+/** Halaman akun: sapaan di kertas catatan, riwayat asisten cetak, lalu usulan dan laporan beserta statusnya. */
 export default function AccountShow({ suggestions, reports, isAdmin }: Props) {
     const user = usePage().props.auth.user as User;
     const firstName = user.name.trim().split(/\s+/u)[0] ?? user.name;
@@ -88,6 +90,8 @@ export default function AccountShow({ suggestions, reports, isAdmin }: Props) {
                         </Button>
                     </div>
                 </section>
+
+                <HistoryList owner={historyOwner(user.id)} />
 
                 <section
                     aria-labelledby="usulanmu"

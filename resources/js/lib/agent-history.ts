@@ -23,13 +23,25 @@ function isEntry(value: unknown): value is HistoryEntry {
 }
 
 /**
+ * Pemilik riwayat di browser ini: tiap akun punya riwayat sendiri, jadi di komputer bersama riwayat satu akun tidak
+ * terlihat oleh akun lain. Pengunjung tanpa akun memakai riwayat tamu.
+ */
+export function historyOwner(userId: number | null | undefined): string {
+    return userId ? `akun-${userId}` : 'tamu';
+}
+
+function historyKey(owner: string): string {
+    return `${HISTORY_KEY}:${owner}`;
+}
+
+/**
  * Riwayat asisten disimpan di browser pengguna saja, tidak di server. Kalau penyimpanan browser tidak bisa dipakai
  * (mode privat, penuh), riwayat dianggap kosong dan halaman tetap jalan.
  */
-export function readHistory(): HistoryEntry[] {
+export function readHistory(owner: string): HistoryEntry[] {
     try {
         const parsed: unknown = JSON.parse(
-            localStorage.getItem(HISTORY_KEY) ?? '[]',
+            localStorage.getItem(historyKey(owner)) ?? '[]',
         );
 
         return Array.isArray(parsed) ? parsed.filter(isEntry) : [];
@@ -38,10 +50,10 @@ export function readHistory(): HistoryEntry[] {
     }
 }
 
-export function writeHistory(entries: HistoryEntry[]): void {
+export function writeHistory(owner: string, entries: HistoryEntry[]): void {
     try {
         localStorage.setItem(
-            HISTORY_KEY,
+            historyKey(owner),
             JSON.stringify(entries.slice(0, HISTORY_LIMIT)),
         );
     } catch {

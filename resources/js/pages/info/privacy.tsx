@@ -69,8 +69,8 @@ export default function Privacy() {
                     </p>
                     <p>
                         Riwayat permintaanmu disimpan di browsermu sendiri,
-                        bukan di server, dan bisa dihapus kapan saja dari
-                        halaman asisten.
+                        bukan di server, terpisah untuk tiap akun, dan bisa
+                        dihapus kapan saja dari halaman Akunku.
                     </p>
                 </Section>
 

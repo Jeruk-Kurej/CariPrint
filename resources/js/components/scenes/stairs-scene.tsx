@@ -11,34 +11,47 @@ import { PrintCorner } from '@/components/scenes/print-corner';
 import { useElementSize } from '@/hooks/use-element-size';
 import { mascotArt } from '@/lib/mascot';
 import type { MascotPose } from '@/lib/mascot';
-import { CORNER_MAX_WIDTH, stairLayout, stairSpot } from '@/lib/mascot-stairs';
+import {
+    CORNER_MAX_WIDTH,
+    SLAB,
+    stairLayout,
+    stairSpot,
+} from '@/lib/mascot-stairs';
 import type { Flight, StairLayout } from '@/lib/mascot-stairs';
 import { cn } from '@/lib/utils';
 
 const MASCOT_WIDTH = 92;
-const SLAB = 18;
 const IDLE_AFTER_MS = 450;
 
-/** Satu putaran tangga: anak tangga di atas dan sisi miring di bawahnya. */
+/** Satu putaran tangga: anak tangga di atas dan papan miring sejajar di bawahnya, ujungnya masuk ke bordes. */
 function StairFlight({
     flight,
-    run,
+    layout,
     tone,
 }: {
     flight: Flight;
-    run: number;
+    layout: StairLayout;
     tone: string;
 }) {
-    const byX = [...flight.treads].sort((a, b) => a.x - b.x);
-    const start = byX[0];
-    const end = { x: byX[byX.length - 1].x + run, y: byX[byX.length - 1].y };
-    const profile = byX
-        .map((tread) => `L${tread.x} ${tread.y}H${tread.x + run}`)
-        .join('');
+    const { run, rise } = layout;
+    const xs = Math.min(...flight.treads.map((tread) => tread.x));
+    const xe = xs + flight.treads.length * run;
+    const mirror = (x: number) => (flight.toRight ? x : xs + xe - x);
+    const bottom = flight.top + (flight.treads.length + 1) * rise;
+    const points = [
+        [xs, flight.top],
+        ...flight.treads.flatMap((tread, step) => [
+            [xs + step * run, tread.y],
+            [xs + (step + 1) * run, tread.y],
+        ]),
+        [xe, bottom],
+        [xe, bottom + SLAB],
+        [xs, flight.top + rise + SLAB],
+    ];
 
     return (
         <path
-            d={`M${start.x} ${start.y}${profile}L${end.x} ${end.y + SLAB}L${start.x} ${start.y + SLAB}Z`}
+            d={`M${points.map(([x, y]) => `${mirror(x)} ${y}`).join('L')}Z`}
             strokeWidth={3}
             strokeLinejoin="round"
             className={cn('stroke-foreground', tone)}
@@ -47,8 +60,14 @@ function StairFlight({
 }
 
 function restingPose(layout: StairLayout, progress: number): MascotPose {
-    if (stairSpot(layout, progress).atFloor) {
+    const spot = stairSpot(layout, progress);
+
+    if (spot.atFloor) {
         return 'bawa';
+    }
+
+    if (spot.jumping) {
+        return 'lambai';
     }
 
     return progress < 0.02 ? 'lambai' : 'santai';
@@ -56,7 +75,8 @@ function restingPose(layout: StairLayout, progress: number): MascotPose {
 
 /**
  * Kolom kanan asisten cetak: tangga zig-zag yang dituruni maskot mengikuti scroll, sampai ke pojok printer di
- * bawah. Saat digeser maskot berjalan, saat diam ia bersantai, di atas melambai, dan di bawah memegang hasil cetak.
+ * bawah. Saat digeser maskot berjalan, saat diam ia bersantai, di atas melambai, dari bordes terakhir ia melompat ke lantai,
+ * dan di bawah memegang hasil cetak.
  * Hanya hiasan dan hanya tampil di layar lebar.
  */
 export function StairsScene({ className }: { className?: string }) {
@@ -64,12 +84,14 @@ export function StairsScene({ className }: { className?: string }) {
     const { width, height } = useElementSize(column);
     const layout = stairLayout(width, height);
     const reduceMotion = useReducedMotion() ?? false;
-    const { scrollYProgress } = useScroll({
-        target: column,
-        offset: ['start start', 'end end'],
+    const { scrollY } = useScroll();
+    const scrolled = useMotionValue(0);
+    const eased = useSpring(scrolled, {
+        stiffness: 420,
+        damping: 42,
+        mass: 0.5,
     });
-    const eased = useSpring(scrollYProgress, { stiffness: 140, damping: 26 });
-    const progress = reduceMotion ? scrollYProgress : eased;
+    const progress = reduceMotion ? scrolled : eased;
     const left = useMotionValue(0);
     const bottom = useMotionValue(0);
     const [pose, setPose] = useState<MascotPose>('lambai');
@@ -85,7 +107,23 @@ export function StairsScene({ className }: { className?: string }) {
         return spot;
     }
 
+    function measure() {
+        const box = column.current?.getBoundingClientRect();
+
+        if (!box) {
+            return;
+        }
+
+        const range = box.height - window.innerHeight;
+        scrolled.set(
+            range <= 0 ? 0 : Math.min(Math.max(-box.top / range, 0), 1),
+        );
+    }
+
+    useMotionValueEvent(scrollY, 'change', measure);
+
     useEffect(() => {
+        measure();
         place(progress.get());
         setPose(restingPose(layout, progress.get()));
     }, [width, height]);
@@ -96,7 +134,7 @@ export function StairsScene({ className }: { className?: string }) {
         const spot = place(value);
         window.clearTimeout(idleTimer.current);
 
-        if (reduceMotion || spot.atFloor) {
+        if (reduceMotion || spot.atFloor || spot.jumping) {
             setPose(restingPose(layout, value));
 
             return;
@@ -110,7 +148,7 @@ export function StairsScene({ className }: { className?: string }) {
     });
 
     const art = mascotArt[pose];
-    const walking = pose === 'jalan-a' || pose === 'jalan-b';
+    const turnable = pose !== 'bawa' && pose !== 'santai';
 
     return (
         <div
@@ -133,12 +171,24 @@ export function StairsScene({ className }: { className?: string }) {
                             <StairFlight
                                 key={index}
                                 flight={flight}
-                                run={layout.run}
+                                layout={layout}
                                 tone={
                                     index % 2 === 0
                                         ? 'fill-note-sky'
                                         : 'fill-note-mint'
                                 }
+                            />
+                        ))}
+                        {layout.landings.map((landing, index) => (
+                            <rect
+                                key={index}
+                                x={landing.x}
+                                y={landing.y}
+                                width={landing.width}
+                                height={landing.height}
+                                rx={3}
+                                strokeWidth={3}
+                                className="fill-note-yellow stroke-foreground"
                             />
                         ))}
                     </svg>
@@ -157,7 +207,7 @@ export function StairsScene({ className }: { className?: string }) {
                             left,
                             bottom,
                             height: (MASCOT_WIDTH * art.height) / art.width,
-                            scaleX: walking && !facingRight ? -1 : 1,
+                            scaleX: turnable && !facingRight ? -1 : 1,
                         }}
                         className="absolute max-w-none"
                     />

@@ -1,8 +1,7 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { useRef, useState } from 'react';
 import { ExamplePrompts } from '@/components/agent/example-prompts';
-import { HistoryList } from '@/components/agent/history-list';
 import { EstimateList } from '@/components/agent/estimate-list';
 import type { Estimate } from '@/components/agent/estimate-list';
 import { PdfAttachment } from '@/components/agent/pdf-attachment';
@@ -19,6 +18,7 @@ import { useAgentHistory } from '@/hooks/use-agent-history';
 import { useGeolocation } from '@/hooks/use-geolocation';
 import { usePdfAttachment } from '@/hooks/use-pdf-attachment';
 import type { FileLimits } from '@/hooks/use-pdf-attachment';
+import { historyOwner } from '@/lib/agent-history';
 import { recalculateSpec } from '@/lib/recalculate-spec';
 import { parse } from '@/routes/agent';
 
@@ -44,7 +44,9 @@ export default function AgentIndex({
     const pdf = usePdfAttachment(fileLimits, () => setError(null));
     const location = useGeolocation();
     const coordinates = location.status === 'granted' ? location : null;
+    const user = usePage().props.auth.user as { id: number } | null;
     const history = useAgentHistory({
+        owner: historyOwner(user?.id),
         spec,
         ready: location.status !== 'loading',
         resume: (entry) => {
@@ -203,17 +205,6 @@ export default function AgentIndex({
                                 </p>
                             )}
                         </section>
-                    )}
-
-                    {history.entries.length > 0 && (
-                        <HistoryList
-                            entries={history.entries}
-                            activeId={history.activeId}
-                            disabled={processing}
-                            onOpen={history.open}
-                            onRemove={history.remove}
-                            onClear={history.clear}
-                        />
                     )}
                 </div>
 
