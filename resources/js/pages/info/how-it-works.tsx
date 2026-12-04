@@ -2,7 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { Fastener } from '@/components/directory/flyer-parts';
 import { VerifiedIcon } from '@/components/directory/price-source-badge';
 import { Section } from '@/components/info/section';
-import { PrintCorner } from '@/components/scenes/print-corner';
+import { PrintRoom } from '@/components/scenes/print-room';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { index as agentIndex } from '@/routes/agent';
@@ -121,10 +121,7 @@ export default function HowItWorks() {
                     </aside>
                 </div>
 
-                <PrintCorner
-                    variant="sit"
-                    className="hidden w-full max-w-xl self-center lg:block"
-                />
+                <PrintRoom className="hidden w-full max-w-6xl self-center lg:block" />
             </main>
         </>
     );

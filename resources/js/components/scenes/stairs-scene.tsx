@@ -198,7 +198,7 @@ export function StairsScene({ className }: { className?: string }) {
                         className="absolute bottom-0 left-1/2 w-full -translate-x-1/2"
                         style={{ maxWidth: CORNER_MAX_WIDTH }}
                     >
-                        <PrintCorner variant="empty" className="block" />
+                        <PrintCorner className="block" />
                     </div>
                     <motion.img
                         src={art.src}
