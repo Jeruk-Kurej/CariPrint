@@ -70,6 +70,18 @@ return [
         'max_pages' => 1000,
     ],
 
+    'distance' => [
+        // Road distance comes from the free public OSRM server (no key, no billing). Only the nearest shops are
+        // routed, to keep each request small; the rest keep their straight-line distance. If the server is slow or
+        // down, every shop falls back to straight-line distance.
+        'road' => [
+            'enabled' => (bool) env('ROAD_DISTANCE_ENABLED', true),
+            'url' => env('ROAD_DISTANCE_URL', 'https://router.project-osrm.org'),
+            'timeout_seconds' => 3,
+            'nearest' => 50,
+        ],
+    ],
+
     'directory' => [
         // Minutes before closing when a shop is shown as "Segera tutup".
         'closing_soon_minutes' => 30,

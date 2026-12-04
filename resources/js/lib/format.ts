@@ -8,8 +8,11 @@ export function formatRupiah(amount: number): string {
     return rupiah.format(amount);
 }
 
-export function formatDistance(km: number): string {
-    return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
+/** Jarak jalan ditulis apa adanya. Jarak garis lurus (cadangan saat rute tidak tersedia) diberi tanda "±". */
+export function formatDistance(km: number, byRoad = true): string {
+    const value = km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
+
+    return byRoad ? value : `± ${value}`;
 }
 
 const number = new Intl.NumberFormat('id-ID');

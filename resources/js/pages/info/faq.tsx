@@ -21,7 +21,7 @@ const questions: { question: string; answer: string }[] = [
     },
     {
         question: 'Jarak yang ditampilkan itu jarak tempuh di jalan?',
-        answer: 'Bukan. Itu jarak garis lurus dari lokasimu ke tempat print, jadi rute sebenarnya bisa sedikit lebih jauh.',
+        answer: 'Ya, untuk tempat-tempat terdekat jaraknya dihitung lewat jalan dengan peta OpenStreetMap. Kalau ada tanda ± di depannya, rutenya belum bisa dihitung, jadi yang tampil jarak garis lurus dan jalan sebenarnya bisa lebih jauh.',
     },
     {
         question: 'Apakah AI yang menentukan harga?',

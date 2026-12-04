@@ -2,7 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { Fastener } from '@/components/directory/flyer-parts';
 import { VerifiedIcon } from '@/components/directory/price-source-badge';
 import { Section } from '@/components/info/section';
-import { Mascot } from '@/components/mascot';
+import { PrintCorner } from '@/components/scenes/print-corner';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { index as agentIndex } from '@/routes/agent';
@@ -76,9 +76,11 @@ export default function HowItWorks() {
                         </p>
                         <p>
                             <strong className="text-foreground">Jarak</strong>{' '}
-                            adalah garis lurus dari lokasimu ke tempatnya, jadi
-                            rute sebenarnya bisa lebih jauh. Lokasimu hanya
-                            dipakai untuk menghitung jarak dan tidak disimpan.
+                            dihitung lewat jalan dari lokasimu ke tempatnya,
+                            memakai peta OpenStreetMap. Kalau ada tanda ±,
+                            rutenya belum bisa dihitung dan yang tampil jarak
+                            garis lurus. Lokasimu hanya dipakai untuk menghitung
+                            jarak dan tidak disimpan.
                         </p>
                     </Section>
 
@@ -119,7 +121,10 @@ export default function HowItWorks() {
                     </aside>
                 </div>
 
-                <Mascot className="hidden w-52 self-center lg:block" />
+                <PrintCorner
+                    variant="sit"
+                    className="hidden w-full max-w-xl self-center lg:block"
+                />
             </main>
         </>
     );

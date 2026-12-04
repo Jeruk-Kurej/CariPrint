@@ -42,7 +42,9 @@ export default function Privacy() {
                     <p>
                         Browser meminta izinmu sebelum membagikan lokasi.
                         Koordinatnya dikirim ke server hanya untuk menghitung
-                        jarak garis lurus ke tempat print saat itu juga, dan{' '}
+                        jarak ke tempat print saat itu juga. Untuk jarak lewat
+                        jalan, server meneruskan koordinat itu sekali ke layanan
+                        rute OSRM (OpenStreetMap). Di CariPrint koordinatnya{' '}
                         <strong className="text-foreground">
                             tidak disimpan atau dicatat
                         </strong>
@@ -64,6 +66,11 @@ export default function Privacy() {
                         </strong>
                         . Server hanya menerima jumlah halaman dan persentase
                         warna tiap halaman—isi filenya tidak pernah dikirim.
+                    </p>
+                    <p>
+                        Riwayat permintaanmu disimpan di browsermu sendiri,
+                        bukan di server, dan bisa dihapus kapan saja dari
+                        halaman asisten.
                     </p>
                 </Section>
 

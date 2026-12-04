@@ -1,6 +1,14 @@
-export type MascotPose = 'santai' | 'nahan' | 'gepeng';
+export type MascotPose =
+    | 'santai'
+    | 'nahan'
+    | 'gepeng'
+    | 'jalan-a'
+    | 'jalan-b'
+    | 'lambai'
+    | 'duduk'
+    | 'bawa';
 
-/** Gambar tiap pose dengan ukuran aslinya dari Figma, dalam satuan yang sama. */
+/** Gambar tiap pose dengan ukuran aslinya, dalam satuan yang sama. Kaki selalu menyentuh tepi bawah gambar. */
 export const mascotArt: Record<
     MascotPose,
     { src: string; width: number; height: number }
@@ -8,6 +16,11 @@ export const mascotArt: Record<
     santai: { src: '/mascot/santai.svg', width: 516, height: 494 },
     nahan: { src: '/mascot/nahan.svg', width: 575, height: 416 },
     gepeng: { src: '/mascot/gepeng.svg', width: 796, height: 217 },
+    'jalan-a': { src: '/mascot/jalan-a.svg', width: 520, height: 498 },
+    'jalan-b': { src: '/mascot/jalan-b.svg', width: 520, height: 498 },
+    lambai: { src: '/mascot/lambai.svg', width: 516, height: 494 },
+    duduk: { src: '/mascot/duduk.svg', width: 470, height: 466 },
+    bawa: { src: '/mascot/bawa.svg', width: 520, height: 532 },
 };
 
 const SCALE = 0.42;

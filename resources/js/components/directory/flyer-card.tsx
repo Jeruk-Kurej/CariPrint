@@ -69,7 +69,10 @@ export function FlyerCard({
                     {shop.distanceKm !== null && (
                         <span className="inline-flex items-center gap-1 text-sm font-semibold tabular-nums">
                             <MapPin className="size-3.5" aria-hidden />
-                            {formatDistance(shop.distanceKm)}
+                            {formatDistance(
+                                shop.distanceKm,
+                                shop.distanceByRoad,
+                            )}
                         </span>
                     )}
                 </div>

@@ -3,7 +3,7 @@
 namespace App\Services\Location;
 
 /**
- * Straight-line (Haversine) distance. Route-based distance comes later from the Routes API (task 1.5).
+ * Straight-line (Haversine) distance. Shop lists use road distance from ShopDistances and fall back to this.
  */
 class DistanceService
 {
