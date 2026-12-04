@@ -8,6 +8,7 @@ import {
 } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { PrintCorner } from '@/components/scenes/print-corner';
+import { StairwellDecor } from '@/components/scenes/stairwell-decor';
 import { useElementSize } from '@/hooks/use-element-size';
 import { mascotArt } from '@/lib/mascot';
 import type { MascotPose } from '@/lib/mascot';
@@ -167,6 +168,7 @@ export function StairsScene({ className }: { className?: string }) {
                         fill="none"
                         className="absolute inset-0"
                     >
+                        <StairwellDecor layout={layout} />
                         {layout.flights.map((flight, index) => (
                             <StairFlight
                                 key={index}
