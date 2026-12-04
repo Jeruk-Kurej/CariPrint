@@ -6,7 +6,7 @@ import {
     PinBoard,
     Shelf,
 } from '@/components/scenes/print-room-wall';
-import { mascotArt } from '@/lib/mascot';
+import { RoomMascot } from '@/components/scenes/room-mascot';
 import { cn } from '@/lib/utils';
 
 const ink = 'stroke-foreground';
@@ -14,7 +14,7 @@ const FLOOR = 372;
 
 /**
  * Ruang print yang penuh kertas tapi tertata: menara rim, jemuran hasil cetak, rak map, papan pin, meja printer,
- * dan maskot yang duduk di atas tumpukan rim. Hanya hiasan untuk ruang kosong yang lebar.
+ * dan maskot yang bolak-balik merapikan kertas. Hanya hiasan untuk ruang kosong yang lebar.
  */
 export function PrintRoom({ className }: { className?: string }) {
     return (
@@ -87,13 +87,6 @@ export function PrintRoom({ className }: { className?: string }) {
                     { kind: 'stack', tone: 'fill-card' },
                 ]}
             />
-            <image
-                href={mascotArt.duduk.src}
-                x={949}
-                y={127}
-                width={172}
-                height={170}
-            />
             <PaperStack x={1122} bottom={FLOOR} width={56} height={44} tied />
 
             <path
@@ -102,6 +95,7 @@ export function PrintRoom({ className }: { className?: string }) {
                 strokeLinecap="round"
                 className={ink}
             />
+            <RoomMascot />
         </svg>
     );
 }

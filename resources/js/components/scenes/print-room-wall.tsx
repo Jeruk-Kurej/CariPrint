@@ -1,10 +1,15 @@
+import { motion, useReducedMotion } from 'motion/react';
 import { PaperStack } from '@/components/scenes/paper-stack';
 import { cn } from '@/lib/utils';
 
 const ink = 'stroke-foreground';
 
-/** Tali jemuran berisi hasil cetak yang dijepit, diikat dari sudut papan pin ke gantungan di dinding. */
+/**
+ * Tali jemuran berisi hasil cetak yang dijepit, diikat dari sudut papan pin ke gantungan di dinding.
+ * Kertasnya berayun pelan, kecuali pengguna meminta gerakan dikurangi.
+ */
 export function Clothesline() {
+    const reduceMotion = useReducedMotion();
     const from = { x: 300, y: 18 };
     const to = { x: 904, y: 18 };
     const sag = 34;
@@ -46,43 +51,60 @@ export function Clothesline() {
                     className={cn('fill-card', ink)}
                 />
             ))}
-            {sheets.map(({ t, tone, tilt }) => {
+            {sheets.map(({ t, tone, tilt }, index) => {
                 const { x, y } = pointAt(t);
 
                 return (
                     <g key={t} transform={`rotate(${tilt} ${x} ${y})`}>
-                        <rect
-                            x={x - 24}
-                            y={y + 4}
-                            width={48}
-                            height={62}
-                            rx={2}
-                            strokeWidth={3}
-                            className={cn('fill-card', ink)}
-                        />
-                        <rect
-                            x={x - 17}
-                            y={y + 12}
-                            width={34}
-                            height={22}
-                            strokeWidth={2}
-                            className={cn(tone, ink)}
-                        />
-                        <path
-                            d={`M${x - 17} ${y + 44}H${x + 15}M${x - 17} ${y + 53}H${x + 5}`}
-                            strokeWidth={3}
-                            strokeLinecap="round"
-                            className={ink}
-                        />
-                        <rect
-                            x={x - 4}
-                            y={y - 6}
-                            width={8}
-                            height={16}
-                            rx={2}
-                            strokeWidth={2}
-                            className={cn('fill-primary', ink)}
-                        />
+                        <motion.g
+                            style={{
+                                transformBox: 'fill-box',
+                                originX: 0.5,
+                                originY: 0,
+                            }}
+                            animate={
+                                reduceMotion ? undefined : { rotate: [-3, 3] }
+                            }
+                            transition={{
+                                duration: 1.6 + index * 0.35,
+                                repeat: Infinity,
+                                repeatType: 'mirror',
+                                ease: 'easeInOut',
+                            }}
+                        >
+                            <rect
+                                x={x - 24}
+                                y={y + 4}
+                                width={48}
+                                height={62}
+                                rx={2}
+                                strokeWidth={3}
+                                className={cn('fill-card', ink)}
+                            />
+                            <rect
+                                x={x - 17}
+                                y={y + 12}
+                                width={34}
+                                height={22}
+                                strokeWidth={2}
+                                className={cn(tone, ink)}
+                            />
+                            <path
+                                d={`M${x - 17} ${y + 44}H${x + 15}M${x - 17} ${y + 53}H${x + 5}`}
+                                strokeWidth={3}
+                                strokeLinecap="round"
+                                className={ink}
+                            />
+                            <rect
+                                x={x - 4}
+                                y={y - 6}
+                                width={8}
+                                height={16}
+                                rx={2}
+                                strokeWidth={2}
+                                className={cn('fill-primary', ink)}
+                            />
+                        </motion.g>
                     </g>
                 );
             })}
@@ -215,24 +237,31 @@ export function PinBoard() {
     );
 }
 
-/** Pesawat kertas yang melayang di atas menara kertas. */
+/** Pesawat kertas yang melayang naik-turun di atas menara kertas. */
 export function PaperPlane() {
+    const reduceMotion = useReducedMotion();
+
     return (
-        <g transform="rotate(-10 110 60)">
-            <path
-                d="M70 66L150 40L112 84L104 68Z"
-                strokeWidth={3}
-                strokeLinejoin="round"
-                className={cn('fill-card', ink)}
-            />
-            <path d="M104 68L150 40" strokeWidth={2.5} className={ink} />
-            <path
-                d="M40 82C52 76 58 88 70 80"
-                strokeWidth={2.5}
-                strokeLinecap="round"
-                strokeDasharray="4 6"
-                className={ink}
-            />
-        </g>
+        <motion.g
+            animate={reduceMotion ? undefined : { y: [0, -8, 0], x: [0, 4, 0] }}
+            transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+        >
+            <g transform="rotate(-10 110 60)">
+                <path
+                    d="M70 66L150 40L112 84L104 68Z"
+                    strokeWidth={3}
+                    strokeLinejoin="round"
+                    className={cn('fill-card', ink)}
+                />
+                <path d="M104 68L150 40" strokeWidth={2.5} className={ink} />
+                <path
+                    d="M40 82C52 76 58 88 70 80"
+                    strokeWidth={2.5}
+                    strokeLinecap="round"
+                    strokeDasharray="4 6"
+                    className={ink}
+                />
+            </g>
+        </motion.g>
     );
 }
