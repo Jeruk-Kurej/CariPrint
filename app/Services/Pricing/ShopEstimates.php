@@ -58,7 +58,7 @@ class ShopEstimates
                     'isMinimum' => $breakdown->isMinimum(),
                     'isEstimated' => $breakdown->isEstimated(),
                     'whatsapp' => $shop->whatsapp,
-                    'whatsappMessage' => $total === null || $shop->whatsapp === null
+                    'whatsappMessage' => $shop->whatsapp === null
                         ? null
                         : $this->whatsAppMessage->compose($spec, $total),
                     'missing' => $breakdown->missing,

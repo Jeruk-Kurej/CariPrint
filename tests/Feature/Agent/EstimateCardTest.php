@@ -70,14 +70,22 @@ test('a shop with a WhatsApp number gets a ready message that carries its own to
             ->where('estimates.0.whatsappMessage', fn ($message) => str_contains($message, 'Rp 5.000') && str_contains($message, '10 halaman hitam-putih')));
 });
 
-test('no message is made for a shop without a number or one that cannot price the request', function () {
+test('no message is made for a shop without a WhatsApp number', function () {
     PriceList::factory()->for(Shop::factory()->create(['whatsapp' => null]))->create(['price' => 500]);
+
+    $this->post('/agent', ['request' => 'print 10 halaman'])
+        ->assertInertia(fn (Assert $page) => $page->where('estimates.0.whatsappMessage', null));
+});
+
+test('a shop that cannot price the request still gets a message, which asks for the price', function () {
     PriceList::factory()->for(Shop::factory()->create(['whatsapp' => '6281234567890']))->create(['service' => ShopService::Photocopy]);
 
     $this->post('/agent', ['request' => 'print 10 halaman'])
         ->assertInertia(fn (Assert $page) => $page
-            ->where('estimates.0.whatsappMessage', null)
-            ->where('estimates.1.whatsappMessage', null));
+            ->where('estimates.0.total', null)
+            ->where('estimates.0.whatsappMessage', fn ($message) => str_contains($message, '10 halaman hitam-putih')
+                && str_contains($message, 'Boleh minta info total harganya')
+                && ! str_contains($message, 'Rp')));
 });
 
 test('an estimated total is marked, listed after verified ones and never called cheapest', function () {
