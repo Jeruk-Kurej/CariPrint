@@ -15,6 +15,8 @@ export type ShopSummary = {
     whatsapp: string | null;
     openState: OpenState;
     distanceKm: number | null;
+    /** false: jarak garis lurus, karena rutenya tidak bisa dihitung. */
+    distanceByRoad: boolean;
     startingPrice: number | null;
     /** Print termurah per pilihan "{kertas}_{warna}", dengan "any" untuk yang tidak dipilih. */
     printPrices: Partial<Record<string, PrintPrice>>;

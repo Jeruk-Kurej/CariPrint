@@ -1,4 +1,3 @@
-import { router } from '@inertiajs/react';
 import { Minus, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -6,7 +5,7 @@ import { FilterChip } from '@/components/filter-chip';
 import { SegmentedControl } from '@/components/segmented-control';
 import { Tag } from '@/components/tag';
 import { formatNumber, formatPageRuns } from '@/lib/format';
-import { recalculate } from '@/routes/agent';
+import { recalculateSpec } from '@/lib/recalculate-spec';
 
 type PageRun = { from: number; to: number };
 type PaperSize = 'a4' | 'f4' | 'a3';
@@ -88,27 +87,14 @@ export function SpecSlip({ spec, coordinates }: Props) {
     const note = assumptionNote(spec);
 
     function change(edit: Edit) {
-        router.post(
-            recalculate().url,
+        recalculateSpec(
             {
-                paper_size: edit.paperSize ?? spec.paperSize,
-                copies: edit.copies ?? spec.copies,
-                binding: 'binding' in edit ? edit.binding : spec.binding,
-                bw_pages: spec.bwPages,
-                color_pages: spec.colorPages,
-                bw_runs: spec.bwRuns,
-                color_runs: spec.colorRuns,
+                ...spec,
+                ...edit,
                 assumed: spec.assumed.filter((item) => !(item in edit)),
-                latitude: coordinates?.latitude ?? null,
-                longitude: coordinates?.longitude ?? null,
             },
-            {
-                preserveScroll: true,
-                preserveState: true,
-                only: ['spec', 'estimates', 'shopsWithoutPrices'],
-                onStart: () => setBusy(true),
-                onFinish: () => setBusy(false),
-            },
+            coordinates,
+            { onStart: () => setBusy(true), onFinish: () => setBusy(false) },
         );
     }
 

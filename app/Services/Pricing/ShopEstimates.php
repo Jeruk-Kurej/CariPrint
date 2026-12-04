@@ -3,7 +3,7 @@
 namespace App\Services\Pricing;
 
 use App\Models\Shop;
-use App\Services\Location\DistanceService;
+use App\Services\Location\ShopDistances;
 use App\Services\Shops\OpeningStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -17,7 +17,7 @@ class ShopEstimates
     public function __construct(
         private readonly PriceCalculator $calculator,
         private readonly OpeningStatus $openingStatus,
-        private readonly DistanceService $distance,
+        private readonly ShopDistances $distances,
         private readonly WhatsAppMessage $whatsAppMessage,
     ) {}
 
@@ -40,9 +40,12 @@ class ShopEstimates
     {
         $now = CarbonImmutable::now('Asia/Jakarta');
 
+        $shops = Shop::published()->has('priceLists')->with('priceLists')->orderBy('name')->get();
+        $distances = $coordinates === null ? [] : $this->distances->measure($coordinates[0], $coordinates[1], $shops);
+
         /** @var Collection<int, array<string, mixed>> $rows */
-        $rows = Shop::published()->has('priceLists')->with('priceLists')->orderBy('name')->get()
-            ->map(function (Shop $shop) use ($spec, $coordinates, $now) {
+        $rows = $shops
+            ->map(function (Shop $shop) use ($spec, $distances, $now) {
                 $breakdown = $this->calculator->forShop($shop, $spec);
                 $total = $breakdown->total();
 
@@ -51,9 +54,10 @@ class ShopEstimates
                     'slug' => $shop->slug,
                     'openState' => $this->openingStatus->evaluate($shop->opening_hours, $now)->state->value,
                     'todayHours' => $this->openingStatus->todayHours($shop->opening_hours, $now),
-                    'distanceKm' => $coordinates === null
-                        ? null
-                        : round($this->distance->kilometers($coordinates[0], $coordinates[1], $shop->latitude, $shop->longitude), 2),
+                    'latitude' => $shop->latitude,
+                    'longitude' => $shop->longitude,
+                    'distanceKm' => $distances[$shop->id]['km'] ?? null,
+                    'distanceByRoad' => $distances[$shop->id]['byRoad'] ?? false,
                     'total' => $total,
                     'isMinimum' => $breakdown->isMinimum(),
                     'isEstimated' => $breakdown->isEstimated(),

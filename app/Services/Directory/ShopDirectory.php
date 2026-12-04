@@ -4,7 +4,7 @@ namespace App\Services\Directory;
 
 use App\Models\PriceList;
 use App\Models\Shop;
-use App\Services\Location\DistanceService;
+use App\Services\Location\ShopDistances;
 use App\Services\Pricing\PrintPrices;
 use App\Services\Shops\OpeningStatus;
 use Carbon\CarbonImmutable;
@@ -17,7 +17,7 @@ class ShopDirectory
 {
     public function __construct(
         private readonly OpeningStatus $openingStatus,
-        private readonly DistanceService $distance,
+        private readonly ShopDistances $distances,
         private readonly PrintPrices $printPrices,
     ) {}
 
@@ -28,8 +28,11 @@ class ShopDirectory
     {
         $now = CarbonImmutable::now('Asia/Jakarta');
 
+        $shops = Shop::published()->with('priceLists')->orderBy('name')->get();
+        $distances = $latitude === null || $longitude === null ? [] : $this->distances->measure($latitude, $longitude, $shops);
+
         /** @var Collection<int, array<string, mixed>> $cards */
-        $cards = Shop::published()->with('priceLists')->orderBy('name')->get()->map(function (Shop $shop) use ($now, $latitude, $longitude) {
+        $cards = $shops->map(function (Shop $shop) use ($now, $distances) {
             $printPrices = $this->printPrices->byChoice($shop);
 
             return [
@@ -41,16 +44,15 @@ class ShopDirectory
                 'longitude' => $shop->longitude,
                 'whatsapp' => $shop->whatsapp,
                 'openState' => $this->openingStatus->evaluate($shop->opening_hours, $now)->state->value,
-                'distanceKm' => $latitude === null || $longitude === null
-                    ? null
-                    : round($this->distance->kilometers($latitude, $longitude, $shop->latitude, $shop->longitude), 2),
+                'distanceKm' => $distances[$shop->id]['km'] ?? null,
+                'distanceByRoad' => $distances[$shop->id]['byRoad'] ?? false,
                 'startingPrice' => $printPrices['any_any']['price'] ?? null,
                 'printPrices' => $printPrices,
                 'services' => $shop->services->map(fn ($service) => $service->name)->values(),
             ];
         });
 
-        return $latitude === null || $longitude === null
+        return $distances === []
             ? $cards
             : $cards->sortBy('distanceKm')->values();
     }
