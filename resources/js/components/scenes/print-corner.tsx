@@ -1,12 +1,11 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { useId } from 'react';
-import { mascotArt } from '@/lib/mascot';
 import { cn } from '@/lib/utils';
 
 const ink = 'stroke-foreground';
 
 /** Rim kertas dengan label "A4" di tengahnya. */
-function Ream({
+export function Ream({
     x,
     y,
     width,
@@ -97,25 +96,14 @@ function PrintingSheet({ clip }: { clip: string }) {
 }
 
 /**
- * Pojok print: meja, printer yang sedang mencetak, gelas pensil, dan rim kertas. Hanya hiasan untuk ruang kosong
- * yang lebar. `sit`: maskot duduk di atas tumpukan rim. `empty`: sisi kanan dibiarkan kosong untuk maskot yang datang.
+ * Meja kerja dengan catatan di dinding, printer yang sedang mencetak, dan gelas pensil, dalam koordinat 600 x 300.
+ * Lantainya tidak ikut digambar, supaya bisa dipakai di adegan yang lebih lebar.
  */
-export function PrintCorner({
-    variant,
-    className,
-}: {
-    variant: 'sit' | 'empty';
-    className?: string;
-}) {
+export function PrintDesk() {
     const slot = useId();
 
     return (
-        <svg
-            viewBox="0 0 600 300"
-            fill="none"
-            aria-hidden
-            className={cn('pointer-events-none select-none', className)}
-        >
+        <g>
             <defs>
                 <clipPath id={slot}>
                     <rect x={100} y={124} width={190} height={60} />
@@ -148,13 +136,7 @@ export function PrintCorner({
                 />
             </g>
 
-            {/* --- Floor and desk --- */}
-            <path
-                d="M8 292H592"
-                strokeWidth={5}
-                strokeLinecap="round"
-                className={ink}
-            />
+            {/* --- Desk --- */}
             <path
                 d="M64 190V290M336 190V290"
                 strokeWidth={12}
@@ -254,23 +236,31 @@ export function PrintCorner({
                 strokeLinejoin="round"
                 className={cn('fill-note-pink', ink)}
             />
+        </g>
+    );
+}
 
-            {/* --- Paper reams, and the mascot when it sits on them --- */}
-            {variant === 'sit' ? (
-                <>
-                    <Ream x={420} y={252} width={140} tone="fill-note-yellow" />
-                    <Ream x={430} y={214} width={124} tone="fill-note-mint" />
-                    <image
-                        href={mascotArt.duduk.src}
-                        x={406}
-                        y={75}
-                        width={172}
-                        height={170}
-                    />
-                </>
-            ) : (
-                <Ream x={92} y={252} width={124} tone="fill-note-yellow" />
-            )}
+/**
+ * Pojok print di dasar tangga asisten cetak: meja, printer yang sedang mencetak, gelas pensil, dan rim kertas. Sisi
+ * kanannya dibiarkan kosong untuk maskot yang datang.
+ */
+export function PrintCorner({ className }: { className?: string }) {
+    return (
+        <svg
+            viewBox="0 0 600 300"
+            fill="none"
+            aria-hidden
+            className={cn('pointer-events-none select-none', className)}
+        >
+            <PrintDesk />
+            <path
+                d="M8 292H592"
+                strokeWidth={5}
+                strokeLinecap="round"
+                className={ink}
+            />
+
+            <Ream x={92} y={252} width={124} tone="fill-note-yellow" />
         </svg>
     );
 }
