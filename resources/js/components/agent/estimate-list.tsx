@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { EstimateRow } from '@/components/agent/estimate-row';
+import { PriceMarksLegend } from '@/components/directory/price-source-badge';
 import type { Estimate } from '@/components/agent/estimate-row';
 import { EmptyState } from '@/components/directory/empty-state';
 import { Pagination } from '@/components/pagination';
@@ -82,6 +83,7 @@ export function EstimateList({ estimates }: { estimates: Estimate[] }) {
                 />
             ) : (
                 <>
+                    <PriceMarksLegend />
                     <ul className="divide-y overflow-hidden paper-card">
                         {shown.slice(start, start + PAGE_SIZE).map((shop) => (
                             <EstimateRow key={shop.slug} shop={shop} />

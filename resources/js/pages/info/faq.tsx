@@ -12,8 +12,8 @@ const questions: { question: string; answer: string }[] = [
         answer: 'Tidak. Lokasimu hanya dipakai saat itu juga untuk menghitung jarak ke tiap tempat, dan tidak disimpan maupun dicatat.',
     },
     {
-        question: 'Apa arti centang hijau dan tulisan Perkiraan?',
-        answer: 'Centang hijau berarti harganya terverifikasi, yaitu sudah dikonfirmasi langsung ke tempat print oleh tim CariPrint. Perkiraan berarti belum dikonfirmasi, jadi bisa berbeda saat kamu cek langsung. Tanggal pembaruannya ada di halaman tiap tempat.',
+        question: 'Apa arti centang hijau dan tanda ≈ di depan harga?',
+        answer: 'Centang hijau berarti harganya terverifikasi, yaitu sudah dikonfirmasi langsung ke tempat print oleh tim CariPrint. Tanda ≈ berarti harganya perkiraan: belum dikonfirmasi, jadi bisa berbeda saat kamu cek langsung. Tanggal pembaruannya ada di halaman tiap tempat.',
     },
     {
         question: 'Bagaimana status Buka dan Tutup ditentukan?',
