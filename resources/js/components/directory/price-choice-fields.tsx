@@ -1,50 +1,19 @@
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { SegmentedControl } from '@/components/segmented-control';
 import { colorChoiceLabels, paperLabels } from '@/lib/price-choice';
-import type { PriceChoice } from '@/lib/price-choice';
+import type { ColorChoice, PaperChoice, PriceChoice } from '@/lib/price-choice';
 
-type FieldProps<T extends string> = {
-    label: string;
-    value: T;
-    options: Record<T, string>;
-    onChange: (value: T) => void;
-};
-
-function ChoiceSelect<T extends string>({
-    label,
-    value,
-    options,
-    onChange,
-}: FieldProps<T>) {
-    return (
-        <Select value={value} onValueChange={(next) => onChange(next as T)}>
-            <SelectTrigger
-                aria-label={label}
-                className="w-full rounded-full border-2 border-foreground/15 bg-card px-3 font-semibold data-[size=default]:h-11"
-            >
-                <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-                {(Object.keys(options) as T[]).map((option) => (
-                    <SelectItem
-                        key={option}
-                        value={option}
-                        className="min-h-11"
-                    >
-                        {options[option]}
-                    </SelectItem>
-                ))}
-            </SelectContent>
-        </Select>
-    );
+/** Pilihan sedikit dan pendek, jadi semuanya langsung terlihat; "Semua" cukup karena judulnya sudah di kiri. */
+function options<T extends string>(labels: Record<T, string>) {
+    return (Object.keys(labels) as T[]).map((value) => ({
+        value,
+        label: value === 'any' ? 'Semua' : labels[value],
+    }));
 }
 
-/** Ukuran kertas dan warna. Berdampingan supaya hanya memakan satu baris di ponsel. */
+const paperOptions = options<PaperChoice>(paperLabels);
+const colorOptions = options<ColorChoice>(colorChoiceLabels);
+
+/** Ukuran kertas dan jenis cetak sebagai tombol pilihan, bukan dropdown, karena opsinya hanya tiga atau empat. */
 export function PriceChoiceFields({
     value,
     onChange,
@@ -53,19 +22,29 @@ export function PriceChoiceFields({
     onChange: (changes: Partial<PriceChoice>) => void;
 }) {
     return (
-        <div className="grid grid-cols-2 gap-2 sm:max-w-md">
-            <ChoiceSelect
-                label="Ukuran kertas"
-                value={value.paper}
-                options={paperLabels}
-                onChange={(paper) => onChange({ paper })}
-            />
-            <ChoiceSelect
-                label="Hitam-putih atau warna"
-                value={value.color}
-                options={colorChoiceLabels}
-                onChange={(color) => onChange({ color })}
-            />
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <div className="flex items-center gap-2">
+                <span className="w-12 shrink-0 text-sm font-semibold sm:w-auto">
+                    Kertas
+                </span>
+                <SegmentedControl
+                    label="Ukuran kertas"
+                    value={value.paper}
+                    options={paperOptions}
+                    onChange={(paper) => onChange({ paper })}
+                />
+            </div>
+            <div className="flex items-center gap-2">
+                <span className="w-12 shrink-0 text-sm font-semibold sm:w-auto">
+                    Cetak
+                </span>
+                <SegmentedControl
+                    label="Hitam-putih atau warna"
+                    value={value.color}
+                    options={colorOptions}
+                    onChange={(color) => onChange({ color })}
+                />
+            </div>
         </div>
     );
 }

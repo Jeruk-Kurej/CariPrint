@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ComparePicksBar } from '@/components/compare/compare-picks-bar';
 import { FlyerCard } from '@/components/directory/flyer-card';
 import { PriceMarksLegend } from '@/components/directory/price-source-badge';
 import { ShopListSkeleton } from '@/components/directory/shop-list-skeleton';
@@ -56,6 +57,7 @@ export function ShopList({
 
     return (
         <div ref={top} className="flex scroll-mt-20 flex-col gap-6">
+            <ComparePicksBar />
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                 <p className="text-sm text-muted-foreground">
                     Menampilkan {start + 1}–

@@ -1,6 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
-import { CompareTray } from '@/components/compare/compare-tray';
 import { EmptyState } from '@/components/directory/empty-state';
 import { FilterPanel } from '@/components/directory/filter-panel';
 import { ShopList } from '@/components/directory/shop-list';
@@ -166,7 +165,6 @@ export default function DirectoryIndex({ shops }: Props) {
                         </aside>
                     </>
                 )}
-                <CompareTray />
             </main>
         </>
     );

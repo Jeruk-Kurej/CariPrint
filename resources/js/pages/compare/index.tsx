@@ -2,7 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { CompareTable } from '@/components/compare/compare-table';
 import type { CompareShop } from '@/components/compare/compare-table';
-import { CompareTray } from '@/components/compare/compare-tray';
+import { ComparePicksBar } from '@/components/compare/compare-picks-bar';
 import { EmptyState } from '@/components/directory/empty-state';
 import { PageTitle } from '@/components/page-header';
 import { SearchField } from '@/components/search-field';
@@ -102,6 +102,7 @@ export default function CompareIndex({
                             </div>
                         </section>
 
+                        <ComparePicksBar />
                         {visibleShopIndices.length === 0 ||
                         visibleRows.length === 0 ? (
                             <EmptyState
@@ -117,7 +118,6 @@ export default function CompareIndex({
                         )}
                     </>
                 )}
-                <CompareTray />
             </main>
         </>
     );
