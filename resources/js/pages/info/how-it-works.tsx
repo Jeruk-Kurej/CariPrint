@@ -66,11 +66,15 @@ export default function HowItWorks() {
                                 Terverifikasi
                             </strong>{' '}
                             berarti harganya sudah dikonfirmasi langsung ke
-                            tempatnya.{' '}
+                            tempatnya. Tanda{' '}
+                            <strong className="font-display text-price-estimated">
+                                ≈
+                            </strong>{' '}
+                            di depan harga berarti{' '}
                             <strong className="text-foreground">
                                 Perkiraan
-                            </strong>{' '}
-                            berarti belum dikonfirmasi, jadi bisa berbeda di
+                            </strong>
+                            : berarti belum dikonfirmasi, jadi bisa berbeda di
                             lapangan. Tanggal pembaruannya ada di halaman tiap
                             tempat.
                         </p>

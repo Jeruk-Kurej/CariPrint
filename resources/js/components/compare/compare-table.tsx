@@ -55,7 +55,7 @@ export function CompareTable({
 
     return (
         <div className="flex flex-col gap-3">
-            <CompareLegend scrollable={scroll.scrollable} />
+            <CompareLegend scrollable={scroll.scrollable} sortable />
             <div className="relative overflow-hidden paper-card">
                 <div
                     ref={scroll.ref}

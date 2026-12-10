@@ -1,10 +1,11 @@
+import { EstimateMark } from '@/components/directory/price-source-badge';
 import { formatRupiah } from '@/lib/format';
 import type { PriceMark } from '@/lib/compare';
 import { cn } from '@/lib/utils';
 
 /**
- * Harga dengan berat biasa supaya kolom tidak terasa seperti dinding angka. Hanya yang termurah diberi warna
- * dan label, jadi mata langsung jatuh ke sana.
+ * Harga dengan berat biasa supaya kolom tidak terasa seperti dinding angka. Yang termurah cukup diberi warna hijau
+ * dan perkiraan cukup diberi ≈; artinya dijelaskan sekali di legenda tabel, tidak ditulis ulang di tiap sel.
  */
 export function PriceCell({
     price,
@@ -33,21 +34,15 @@ export function PriceCell({
                         : 'font-medium text-foreground',
                 )}
             >
+                {mark?.estimated && <EstimateMark />}{' '}
                 {mark?.startsFrom && (
                     <span className="mr-1 text-xs font-normal text-muted-foreground">
                         mulai
                     </span>
                 )}
                 {formatRupiah(price)}
+                {cheapest && <span className="sr-only">, termurah</span>}
             </span>
-            {cheapest && (
-                <span className="rounded-sm bg-status-open/10 px-1.5 text-xs font-bold text-status-open">
-                    Termurah
-                </span>
-            )}
-            {mark?.estimated && (
-                <span className="text-xs text-muted-foreground">Perkiraan</span>
-            )}
             {mark?.note && (
                 <span className="block w-28 text-xs leading-snug whitespace-normal text-muted-foreground md:w-36">
                     {mark.note}

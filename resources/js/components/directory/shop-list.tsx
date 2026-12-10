@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FlyerCard } from '@/components/directory/flyer-card';
+import { PriceMarksLegend } from '@/components/directory/price-source-badge';
 import { ShopListSkeleton } from '@/components/directory/shop-list-skeleton';
 import { Pagination } from '@/components/pagination';
 import type { PriceChoice } from '@/lib/price-choice';
@@ -55,11 +56,14 @@ export function ShopList({
 
     return (
         <div ref={top} className="flex scroll-mt-20 flex-col gap-6">
-            <p className="text-sm text-muted-foreground">
-                Menampilkan {start + 1}–
-                {Math.min(start + PAGE_SIZE, shops.length)} dari {shops.length}{' '}
-                tempat
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                <p className="text-sm text-muted-foreground">
+                    Menampilkan {start + 1}–
+                    {Math.min(start + PAGE_SIZE, shops.length)} dari{' '}
+                    {shops.length} tempat
+                </p>
+                <PriceMarksLegend />
+            </div>
             <div className="grid gap-6 pt-3 sm:grid-cols-2">
                 {shops.slice(start, start + PAGE_SIZE).map((shop) => (
                     <FlyerCard

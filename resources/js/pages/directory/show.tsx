@@ -88,6 +88,9 @@ export default function ShopShow({
                             </span>{' '}
                             berarti harganya sudah dikonfirmasi langsung ke
                             tempat print.{' '}
+                            <span className="font-display font-bold text-price-estimated">
+                                ≈
+                            </span>{' '}
                             <span className="font-medium text-foreground">
                                 Perkiraan
                             </span>{' '}
