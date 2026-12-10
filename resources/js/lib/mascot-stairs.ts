@@ -139,6 +139,23 @@ function stopsOf(layout: StairLayout): Stop[] {
     return stops;
 }
 
+/** Panjang seluruh jalur dalam satuan langkah: satu langkah menapak, dan lompatan bernilai beberapa langkah. */
+export function pathCost(layout: StairLayout): number {
+    return stopsOf(layout).reduce((sum, stop) => sum + stop.cost, 0);
+}
+
+/**
+ * `progress` tempat lompatan dari bordes terakhir dimulai. Dari titik ini sampai lantai maskot tidak boleh
+ * berhenti di tengah udara. Bernilai 1 kalau tangganya tidak punya bordes untuk melompat.
+ */
+export function jumpStartProgress(layout: StairLayout): number {
+    const total = pathCost(layout);
+
+    return total === 0 || layout.landings.length === 0
+        ? 1
+        : (total - JUMP_STEPS) / total;
+}
+
 /**
  * Posisi kaki maskot untuk `progress` 0 sampai 1: menapaki bordes dan anak tangga satu per satu dari atas,
  * lalu melompat dari bordes terakhir ke lantai pojok printer.

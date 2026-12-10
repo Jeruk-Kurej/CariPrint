@@ -15,6 +15,14 @@ export function formatDistance(km: number, byRoad = true): string {
     return byRoad ? value : `± ${value}`;
 }
 
+/** Alamat tanpa provinsi, kode pos, dan negara di ujungnya, supaya muat di satu baris daftar. */
+export function shortAddress(address: string): string {
+    return address
+        .replace(/,\s*Indonesia$/i, '')
+        .replace(/,\s*(Jawa Timur|East Java)\s*\d{5}$/i, '')
+        .trim();
+}
+
 const number = new Intl.NumberFormat('id-ID');
 
 export function formatNumber(value: number): string {
