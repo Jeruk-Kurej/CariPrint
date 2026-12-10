@@ -93,7 +93,6 @@ export function CompareTable({
                                                 className={`flex items-center gap-2 ${NAME_WIDTH}`}
                                             >
                                                 <CompareToggle
-                                                    look="icon"
                                                     shop={{
                                                         slug: shop.slug,
                                                         name: shop.name,
