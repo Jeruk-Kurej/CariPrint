@@ -82,6 +82,11 @@ return [
         ],
     ],
 
+    'compare' => [
+        // Most shops a student can line up side by side on the "Bandingkan toko pilihan" page.
+        'max_shops' => 4,
+    ],
+
     'directory' => [
         // Minutes before closing when a shop is shown as "Segera tutup".
         'closing_soon_minutes' => 30,

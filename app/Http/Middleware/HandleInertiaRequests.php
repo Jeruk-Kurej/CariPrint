@@ -45,6 +45,7 @@ class HandleInertiaRequests extends Middleware
                 'url' => config('services.supabase.url'),
                 'publishableKey' => config('services.supabase.publishable_key'),
             ] : null,
+            'compareLimit' => config('cariprint.compare.max_shops'),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { MapPin, MessageCircle, Navigation, Scissors } from 'lucide-react';
+import { CompareToggle } from '@/components/compare/compare-toggle';
 import { Fastener, paperFor } from '@/components/directory/flyer-parts';
 import { FlyerPrice } from '@/components/directory/flyer-price';
 import { Tag } from '@/components/tag';
@@ -28,6 +29,8 @@ type Props = {
     tilted?: boolean;
     /** Harga di pamflet mengikuti kertas dan warna ini. */
     priceChoice?: PriceChoice;
+    /** Tampilkan tombol Bandingkan untuk memilih tempat ini ke daftar perbandingan. */
+    comparable?: boolean;
 };
 
 const tab =
@@ -43,6 +46,7 @@ export function FlyerCard({
     onSelect,
     tilted = true,
     priceChoice = anyPrice,
+    comparable = false,
 }: Props) {
     const paper = paperFor(shop.id);
     const tilt = tilted ? tilts[(shop.id * 3) % tilts.length] : '';
@@ -73,6 +77,13 @@ export function FlyerCard({
                                 shop.distanceKm,
                                 shop.distanceByRoad,
                             )}
+                        </span>
+                    )}
+                    {comparable && (
+                        <span className="ml-auto">
+                            <CompareToggle
+                                shop={{ slug: shop.slug, name: shop.name }}
+                            />
                         </span>
                     )}
                 </div>

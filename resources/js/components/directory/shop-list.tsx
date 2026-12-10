@@ -68,6 +68,7 @@ export function ShopList({
                         priceChoice={priceChoice}
                         selected={shop.id === selectedId}
                         onSelect={onSelect}
+                        comparable
                     />
                 ))}
             </div>

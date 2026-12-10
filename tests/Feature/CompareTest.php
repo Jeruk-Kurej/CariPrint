@@ -64,3 +64,34 @@ test('compare page leaves out estimated prices and shops that only have estimate
         ->where('rows.0.prices', [1000])
         ->where('withoutVerifiedPrices', 1));
 });
+
+test('the picked shops page lines up the chosen published shops in the order they were picked', function () {
+    $print = ['service' => ShopService::Print, 'paper_size' => PaperSize::A4, 'color_mode' => ColorMode::BlackWhite, 'unit' => PriceUnit::Page];
+    PriceList::factory()->for(Shop::factory()->create(['slug' => 'alfa', 'whatsapp' => '6281234']))->verified()->create([...$print, 'price' => 500]);
+    PriceList::factory()->for(Shop::factory()->create(['slug' => 'beta']))->create([...$print, 'price' => 400]);
+    Shop::factory()->draft()->create(['slug' => 'draf']);
+
+    $this->get('/bandingkan/pilihan?toko=beta,draf,tidak-ada,alfa,beta')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('compare/selected')
+            ->has('shops', 2)
+            ->where('shops.0.slug', 'beta')
+            ->where('shops.1.whatsapp', '6281234')
+            ->where('rows.0.prices', [400, 500])
+            ->where('rows.0.marks.0.estimated', true));
+});
+
+test('the picked shops page takes at most the configured number of shops', function () {
+    config(['cariprint.compare.max_shops' => 2]);
+    Shop::factory()->createMany([['slug' => 'a'], ['slug' => 'b'], ['slug' => 'c']]);
+
+    $this->get('/bandingkan/pilihan?toko=a,b,c')
+        ->assertInertia(fn (Assert $page) => $page->has('shops', 2)->where('shops.1.slug', 'b'));
+});
+
+test('the picked shops page opens empty without a selection', function () {
+    $this->get('/bandingkan/pilihan')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->has('shops', 0)->has('rows', 0));
+});

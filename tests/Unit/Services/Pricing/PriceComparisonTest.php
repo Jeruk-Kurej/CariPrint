@@ -84,7 +84,7 @@ test('a note travels with the price it belongs to', function () {
         comparedShop(2, 'Beta', [blackWhiteA4(700)]),
     ]));
 
-    expect($result['rows'][0]['marks'])->toBe([['note' => '1.000 per 2 lembar', 'startsFrom' => false], null])
+    expect($result['rows'][0]['marks'])->toBe([['note' => '1.000 per 2 lembar', 'startsFrom' => false, 'estimated' => false], null])
         ->and($result['rows'][0]['cheapest'])->toBe([0]);
 });
 
@@ -120,4 +120,24 @@ test('a starting price note does not repeat that it is a starting price', functi
     ]));
 
     expect(array_column($result['rows'][0]['marks'], 'note'))->toBe([null, 'Tergantung jumlah halaman.']);
+});
+
+test('picked shops line up their estimated prices and mark them', function () {
+    $result = (new PriceComparison)->build(collect([
+        comparedShop(1, 'Alfa', [[...blackWhiteA4(400), 'source' => PriceSource::Estimated]]),
+        comparedShop(2, 'Beta', [blackWhiteA4(500)]),
+    ]), withEstimates: true);
+
+    expect($result['rows'][0]['prices'])->toBe([400, 500])
+        ->and($result['rows'][0]['marks'][0]['estimated'])->toBeTrue()
+        ->and($result['rows'][0]['marks'][1])->toBeNull();
+});
+
+test('a verified price wins over a cheaper estimate for the same service', function () {
+    $result = (new PriceComparison)->build(collect([
+        comparedShop(1, 'Alfa', [[...blackWhiteA4(200), 'source' => PriceSource::Estimated], blackWhiteA4(600)]),
+    ]), withEstimates: true);
+
+    expect($result['rows'][0]['prices'])->toBe([600])
+        ->and($result['rows'][0]['marks'][0])->toBeNull();
 });
