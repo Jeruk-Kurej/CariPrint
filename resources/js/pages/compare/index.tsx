@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { CompareTable } from '@/components/compare/compare-table';
+import { CompareTabs } from '@/components/compare/compare-tabs';
 import type { CompareShop } from '@/components/compare/compare-table';
 import { EmptyState } from '@/components/directory/empty-state';
 import { PageTitle } from '@/components/page-header';
@@ -88,6 +89,16 @@ export default function CompareIndex({
             <main className="flex w-full flex-col gap-6 px-4 py-8 sm:py-12">
                 <header className="flex flex-col gap-2">
                     <PageTitle>Bandingkan harga</PageTitle>
+                    <CompareTabs active="table" />
+                    <p className="max-w-2xl text-sm text-muted-foreground">
+                        Harga semua tempat print yang sudah dikonfirmasi
+                        langsung, berjajar dalam satu tabel. Mau mengadu dua
+                        atau tiga tempat saja? Buka{' '}
+                        <span className="font-medium text-foreground">
+                            Bandingkan pilihanmu
+                        </span>
+                        .
+                    </p>
                     {withoutVerifiedPrices > 0 && (
                         <p className="max-w-2xl text-sm text-muted-foreground">
                             {withoutVerifiedPrices} tempat lain belum punya

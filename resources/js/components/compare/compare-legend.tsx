@@ -3,7 +3,7 @@ import { MoveHorizontal } from 'lucide-react';
 /** Arti semua tanda di tabel, ditulis sekali di sini supaya tidak diulang di tiap sel. */
 export function CompareLegend({ scrollable }: { scrollable: boolean }) {
     return (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-muted-foreground">
+        <div className="flex flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-muted-foreground">
             <ul className="flex flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-3">
                 <li className="flex items-center gap-1.5">
                     <span

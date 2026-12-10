@@ -18,6 +18,7 @@ Route::get('/tempat', [DirectoryController::class, 'index'])->name('directory.in
 Route::get('/shops/{shop:slug}', [DirectoryController::class, 'show'])->name('directory.show');
 Route::post('/shops/nearby', [DirectoryController::class, 'nearby'])->name('directory.nearby');
 Route::get('/bandingkan', [CompareController::class, 'index'])->name('compare.index');
+Route::get('/bandingkan/pilihan', [CompareController::class, 'pick'])->name('compare.pick');
 Route::get('/agent', [AgentController::class, 'index'])->name('agent.index');
 Route::post('/agent', [AgentController::class, 'parse'])->name('agent.parse');
 Route::post('/agent/cek-warna', FileCheckController::class)->middleware('throttle:60,1')->name('agent.file-check');

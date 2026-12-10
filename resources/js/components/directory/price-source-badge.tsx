@@ -38,17 +38,39 @@ export function PriceSourceBadge({ source }: { source: ShopPrice['source'] }) {
 /**
  * Harga beserta asalnya: centang menempel di kanan angka, sedangkan tulisan Perkiraan ada di bawahnya.
  * `keepColumn` menyisakan tempat centang supaya angka di daftar tetap lurus.
+ * `inline` menaruh tulisan Perkiraan sebaris di kanan angka, untuk harga besar di kepala halaman yang tidak boleh
+ * terdorong naik oleh tulisan di bawahnya. `hideEstimated` menyembunyikan tulisan Perkiraan, dipakai kalau
+ * keterangannya sudah ditulis sekali untuk semua harga.
  */
 export function SourcedPrice({
     source,
     keepColumn = false,
+    inline = false,
+    hideEstimated = false,
     children,
 }: {
     source: ShopPrice['source'];
     keepColumn?: boolean;
+    inline?: boolean;
+    hideEstimated?: boolean;
     children: ReactNode;
 }) {
     const verified = source === 'verified';
+
+    if (hideEstimated && !verified) {
+        return (
+            <span className="flex items-center justify-end">{children}</span>
+        );
+    }
+
+    if (inline) {
+        return (
+            <span className="inline-flex items-center gap-2">
+                {children}
+                <PriceSourceBadge source={source} />
+            </span>
+        );
+    }
 
     return (
         <span className="inline-flex shrink-0 flex-col items-end gap-1">

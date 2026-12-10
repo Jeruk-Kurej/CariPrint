@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Scale } from 'lucide-react';
 import { DirectionsButton } from '@/components/directory/directions-button';
 import { Fastener, paperFor } from '@/components/directory/flyer-parts';
 import { OpenStatusLine } from '@/components/directory/open-status-line';
@@ -8,17 +8,19 @@ import {
     SourcedPrice,
     VerifiedIcon,
 } from '@/components/directory/price-source-badge';
-import { PriceTable } from '@/components/directory/price-table';
+import { PriceTable, allEstimated } from '@/components/directory/price-table';
 import { ReportShop } from '@/components/directory/report-shop';
 import type { ReportingOptions } from '@/components/directory/report-shop';
 import { ShopMap } from '@/components/directory/shop-map';
 import { WhatsAppButton } from '@/components/directory/whatsapp-button';
+import { Button } from '@/components/ui/button';
 import { Tag } from '@/components/tag';
 import { PageTitle, SectionHeading } from '@/components/page-header';
 import { useDirectoryChanges } from '@/hooks/use-directory-changes';
 import { formatRupiah } from '@/lib/format';
 import { serviceLabel } from '@/lib/labels';
 import { todayKey } from '@/lib/weekday';
+import { pick } from '@/routes/compare';
 import { index as directory } from '@/routes/directory';
 import type { ShopDetail } from '@/types';
 
@@ -30,6 +32,7 @@ export default function ShopShow({
     reporting: ReportingOptions;
 }) {
     const { startingPrice, startingPriceSource } = shop;
+    const estimatedOnly = allEstimated(shop.prices);
 
     useDirectoryChanges(() => router.reload({ only: ['shop'] }));
 
@@ -56,7 +59,7 @@ export default function ShopShow({
                             <span className="text-sm font-medium text-foreground/70">
                                 Print mulai dari
                             </span>
-                            <SourcedPrice source={startingPriceSource}>
+                            <SourcedPrice source={startingPriceSource} inline>
                                 <span className="rounded-sm bg-highlight px-2 font-display text-3xl font-extrabold tabular-nums">
                                     {formatRupiah(startingPrice)}
                                 </span>
@@ -68,6 +71,16 @@ export default function ShopShow({
                             latitude={shop.latitude}
                             longitude={shop.longitude}
                         />
+                        <Button asChild variant="outline" className="min-h-11">
+                            <Link
+                                href={
+                                    pick({ query: { tempat: [shop.slug] } }).url
+                                }
+                            >
+                                <Scale aria-hidden />
+                                Bandingkan dengan tempat lain
+                            </Link>
+                        </Button>
                         {shop.whatsapp && (
                             <WhatsAppButton
                                 phone={shop.whatsapp}
@@ -80,22 +93,39 @@ export default function ShopShow({
                 <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
                     <section className="flex flex-col gap-3">
                         <SectionHeading>Daftar harga</SectionHeading>
+                        {estimatedOnly && (
+                            <p className="text-sm text-muted-foreground">
+                                <span className="font-medium text-foreground">
+                                    Semua harga di sini masih perkiraan.
+                                </span>{' '}
+                                Belum dikonfirmasi langsung ke tempat print dan
+                                bisa berbeda di lapangan.
+                            </p>
+                        )}
                         <PriceTable prices={shop.prices} />
-                        <p className="text-sm text-muted-foreground">
-                            <VerifiedIcon className="mr-1 inline size-4 align-text-bottom" />
-                            <span className="font-medium text-foreground">
-                                Terverifikasi
-                            </span>{' '}
-                            berarti harganya sudah dikonfirmasi langsung ke
-                            tempat print.{' '}
-                            <span className="font-medium text-foreground">
-                                Perkiraan
-                            </span>{' '}
-                            berarti belum dikonfirmasi dan bisa berbeda di
-                            lapangan.
-                            {shop.updatedAt &&
-                                ` Terakhir diperbarui ${shop.updatedAt}.`}
-                        </p>
+                        {estimatedOnly ? (
+                            shop.updatedAt && (
+                                <p className="text-sm text-muted-foreground">
+                                    Terakhir diperbarui {shop.updatedAt}.
+                                </p>
+                            )
+                        ) : (
+                            <p className="text-sm text-muted-foreground">
+                                <VerifiedIcon className="mr-1 inline size-4 align-text-bottom" />
+                                <span className="font-medium text-foreground">
+                                    Terverifikasi
+                                </span>{' '}
+                                berarti harganya sudah dikonfirmasi langsung ke
+                                tempat print.{' '}
+                                <span className="font-medium text-foreground">
+                                    Perkiraan
+                                </span>{' '}
+                                berarti belum dikonfirmasi dan bisa berbeda di
+                                lapangan.
+                                {shop.updatedAt &&
+                                    ` Terakhir diperbarui ${shop.updatedAt}.`}
+                            </p>
+                        )}
                     </section>
 
                     <aside className="flex flex-col gap-8">

@@ -1,6 +1,8 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { Maximize2, Minimize2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import { useFullscreen } from '@/hooks/use-fullscreen';
 import { CITRALAND_CENTER, nearestToCenter } from '@/lib/map';
 import { markerColor, markerRingColor } from '@/lib/map-colors';
 import type { ShopSummary } from '@/types';
@@ -26,6 +28,7 @@ export function ShopMap({
 }: Props) {
     const containerRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<L.Map | null>(null);
+    const { expanded, open, slotRef, frameRef } = useFullscreen();
     const initialShopsRef = useRef(shops);
 
     useEffect(() => {
@@ -110,11 +113,59 @@ export function ShopMap({
         };
     }, [shops, selectedId, onSelect]);
 
+    useEffect(() => {
+        const map = mapRef.current;
+
+        if (!map) {
+            return;
+        }
+
+        // Ukuran kotak peta berubah, jadi Leaflet harus menghitung ulang. Zoom dengan roda mouse hanya aktif di layar
+        // penuh, karena di halaman biasa roda dipakai untuk menggulir.
+        const frame = window.requestAnimationFrame(() => map.invalidateSize());
+
+        if (expanded) {
+            map.scrollWheelZoom.enable();
+        } else {
+            map.scrollWheelZoom.disable();
+        }
+
+        return () => window.cancelAnimationFrame(frame);
+    }, [expanded]);
+
     return (
-        <div
-            className={`relative isolate w-full overflow-hidden paper-card ${heightClass}`}
-        >
-            <div ref={containerRef} className="absolute inset-0" />
+        <div ref={slotRef} className={`relative w-full ${heightClass}`}>
+            <div
+                ref={frameRef}
+                className={
+                    expanded
+                        ? 'fixed inset-0 isolate z-[2000] bg-background'
+                        : 'relative isolate size-full overflow-hidden paper-card'
+                }
+            >
+                <div ref={containerRef} className="absolute inset-0" />
+                <button
+                    type="button"
+                    onClick={() => !expanded && open()}
+                    data-fullscreen-close
+                    aria-pressed={expanded}
+                    aria-label={
+                        expanded
+                            ? 'Tutup peta layar penuh'
+                            : 'Buka peta layar penuh'
+                    }
+                    className="absolute top-3 right-3 z-[1100] inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border-2 border-foreground/15 bg-card px-3 text-sm font-semibold shadow-md hover:border-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                    {expanded ? (
+                        <>
+                            <Minimize2 className="size-4" aria-hidden />
+                            Tutup
+                        </>
+                    ) : (
+                        <Maximize2 className="size-4" aria-hidden />
+                    )}
+                </button>
+            </div>
         </div>
     );
 }

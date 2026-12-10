@@ -12,6 +12,13 @@ function details(item: ShopPrice): string {
         .join(' · ');
 }
 
+/** True kalau tidak ada satu pun harga di daftar yang terverifikasi, jadi semuanya cukup diberi keterangan sekali. */
+export function allEstimated(prices: ShopPrice[]): boolean {
+    return (
+        prices.length > 0 && prices.every((item) => item.source === 'estimated')
+    );
+}
+
 export function PriceTable({ prices }: { prices: ShopPrice[] }) {
     if (prices.length === 0) {
         return (
@@ -21,13 +28,17 @@ export function PriceTable({ prices }: { prices: ShopPrice[] }) {
         );
     }
 
+    const hideEstimated = allEstimated(prices);
+
     return (
         <div className="overflow-x-auto paper-card">
             <table className="w-full text-sm">
                 <thead className="bg-muted text-left text-xs text-muted-foreground">
                     <tr>
                         <th className="px-3 py-2 font-medium">Layanan</th>
-                        <th className="py-2 pr-9.5 pl-3 text-right font-medium">
+                        <th
+                            className={`py-2 pl-3 text-right font-medium ${hideEstimated ? 'pr-3' : 'pr-9.5'}`}
+                        >
                             Harga
                         </th>
                     </tr>
@@ -52,7 +63,11 @@ export function PriceTable({ prices }: { prices: ShopPrice[] }) {
                                 </div>
                             </td>
                             <td className="px-3 py-2 text-right">
-                                <SourcedPrice source={item.source} keepColumn>
+                                <SourcedPrice
+                                    source={item.source}
+                                    keepColumn={!hideEstimated}
+                                    hideEstimated={hideEstimated}
+                                >
                                     <span className="font-display text-base font-bold whitespace-nowrap tabular-nums">
                                         {item.startsFrom && (
                                             <span className="mr-1 text-xs font-normal text-muted-foreground">
@@ -63,7 +78,9 @@ export function PriceTable({ prices }: { prices: ShopPrice[] }) {
                                     </span>
                                 </SourcedPrice>
                                 {item.note && (
-                                    <p className="pr-6.5 text-xs text-muted-foreground">
+                                    <p
+                                        className={`text-xs text-muted-foreground ${hideEstimated ? '' : 'pr-6.5'}`}
+                                    >
                                         {item.note}
                                     </p>
                                 )}

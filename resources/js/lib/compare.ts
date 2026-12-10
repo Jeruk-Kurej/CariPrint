@@ -12,8 +12,42 @@ export type CompareRow = {
     unit: string;
     prices: (number | null)[];
     marks: (PriceMark | null)[];
+    /** Asal tiap harga. Di tabel semua tempat selalu terverifikasi, di perbandingan pilihan bisa perkiraan. */
+    sources: ('verified' | 'estimated' | null)[];
     cheapest: number[];
 };
+
+export type PickDiff =
+    | { kind: 'same'; estimated: boolean }
+    | { kind: 'cheaper'; index: 0 | 1; amount: number; estimated: boolean };
+
+/**
+ * Selisih harga dua tempat untuk satu baris. Harga "mulai" hanya batas bawah, jadi tidak dibandingkan.
+ * `estimated` berarti salah satu harganya perkiraan, jadi selisihnya juga perkiraan.
+ */
+export function pickDiff(row: CompareRow): PickDiff | null {
+    const [a, b] = row.prices;
+
+    if (a == null || b == null) {
+        return null;
+    }
+
+    if (row.marks[0]?.startsFrom || row.marks[1]?.startsFrom) {
+        return null;
+    }
+
+    const estimated =
+        row.sources[0] !== 'verified' || row.sources[1] !== 'verified';
+
+    return a === b
+        ? { kind: 'same', estimated }
+        : {
+              kind: 'cheaper',
+              index: a < b ? 0 : 1,
+              amount: Math.abs(a - b),
+              estimated,
+          };
+}
 
 export function rowKey(row: CompareRow): string {
     return `${row.service}-${row.paperSize}-${row.colorMode}-${row.unit}`;
