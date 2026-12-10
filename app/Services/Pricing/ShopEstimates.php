@@ -52,6 +52,7 @@ class ShopEstimates
                 return [
                     'name' => $shop->name,
                     'slug' => $shop->slug,
+                    'address' => $shop->address,
                     'openState' => $this->openingStatus->evaluate($shop->opening_hours, $now)->state->value,
                     'todayHours' => $this->openingStatus->todayHours($shop->opening_hours, $now),
                     'latitude' => $shop->latitude,

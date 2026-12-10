@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import { Clock, MapPin, MessageCircle, Navigation } from 'lucide-react';
 import { OpenStatusBadge } from '@/components/directory/open-status-badge';
 import { SourcedPrice } from '@/components/directory/price-source-badge';
-import { formatDistance, formatRupiah } from '@/lib/format';
+import { formatDistance, formatRupiah, shortAddress } from '@/lib/format';
 import { serviceLabel } from '@/lib/labels';
 import { directionsUrl } from '@/lib/maps';
 import { whatsappUrl } from '@/lib/whatsapp';
@@ -12,6 +12,7 @@ import type { OpenState } from '@/types';
 export type Estimate = {
     name: string;
     slug: string;
+    address: string;
     openState: OpenState;
     todayHours: string;
     latitude: number;
@@ -58,29 +59,35 @@ export function EstimateRow({ shop }: { shop: Estimate }) {
                             </Link>
                         </p>
                         {shop.cheapest && (
-                            <span className="rounded-sm bg-secondary px-1.5 py-0.5 text-xs font-semibold text-foreground">
+                            <span className="rounded-sm bg-highlight px-1.5 py-0.5 text-xs font-semibold text-highlight-foreground">
                                 Termurah
                             </span>
                         )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                        <OpenStatusBadge state={shop.openState} />
-                        <span className="inline-flex items-center gap-1 tabular-nums">
-                            <Clock className="size-3.5" aria-hidden />
-                            {shop.todayHours}
+                    <p className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+                        <MapPin
+                            className="size-3.5 shrink-0 text-primary"
+                            aria-hidden
+                        />
+                        <span className="truncate">
+                            {shortAddress(shop.address)}
                         </span>
                         {shop.distanceKm !== null && (
-                            <span className="inline-flex items-center gap-1 font-medium text-foreground tabular-nums">
-                                <MapPin
-                                    className="size-3.5 text-primary"
-                                    aria-hidden
-                                />
+                            <span className="shrink-0 font-medium text-foreground tabular-nums">
+                                {'· '}
                                 {formatDistance(
                                     shop.distanceKm,
                                     shop.distanceByRoad,
                                 )}
                             </span>
                         )}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                        <OpenStatusBadge state={shop.openState} />
+                        <span className="inline-flex items-center gap-1 tabular-nums">
+                            <Clock className="size-3.5" aria-hidden />
+                            {shop.todayHours}
+                        </span>
                     </div>
                     {shop.total === null && (
                         <p className="text-xs text-muted-foreground">

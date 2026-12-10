@@ -4,7 +4,6 @@ import {
     useMotionValueEvent,
     useReducedMotion,
     useScroll,
-    useSpring,
 } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { PrintCorner } from '@/components/scenes/print-corner';
@@ -15,6 +14,8 @@ import type { MascotPose } from '@/lib/mascot';
 import {
     CORNER_MAX_WIDTH,
     SLAB,
+    jumpStartProgress,
+    pathCost,
     stairLayout,
     stairSpot,
 } from '@/lib/mascot-stairs';
@@ -22,7 +23,8 @@ import type { Flight, StairLayout } from '@/lib/mascot-stairs';
 import { cn } from '@/lib/utils';
 
 const MASCOT_WIDTH = 92;
-const IDLE_AFTER_MS = 450;
+/** Kecepatan maskot, tetap, dalam langkah per detik. Lompatan bernilai beberapa langkah, jadi ikut tetap. */
+const MASCOT_STEPS_PER_SECOND = 6;
 
 /** Satu putaran tangga: anak tangga di atas dan papan miring sejajar di bawahnya, ujungnya masuk ke bordes. */
 function StairFlight({
@@ -86,26 +88,102 @@ export function StairsScene({ className }: { className?: string }) {
     const layout = stairLayout(width, height);
     const reduceMotion = useReducedMotion() ?? false;
     const { scrollY } = useScroll();
-    const scrolled = useMotionValue(0);
-    const eased = useSpring(scrolled, {
-        stiffness: 420,
-        damping: 42,
-        mass: 0.5,
-    });
-    const progress = reduceMotion ? scrolled : eased;
     const left = useMotionValue(0);
     const bottom = useMotionValue(0);
     const [pose, setPose] = useState<MascotPose>('lambai');
     const [facingRight, setFacingRight] = useState(true);
-    const idleTimer = useRef(0);
+    // Posisi maskot (`current`) selalu mengejar posisi scroll (`target`) dengan kecepatan tetap. Kalau pengunjung
+    // menggulir lebih cepat, maskot tertinggal lalu menyusul dengan langkah yang sama, dan di awal ia berjalan turun
+    // dari atas. `jumpDirection` mengingat arah saat masuk ke lompatan supaya lompatan tidak berhenti di tengah udara.
+    const mover = useRef({
+        current: 0,
+        target: 0,
+        jumpDirection: 1,
+        frame: 0,
+        last: 0,
+    });
+    const layoutRef = useRef(layout);
+    const heightRef = useRef(height);
+    layoutRef.current = layout;
+    heightRef.current = height;
 
     function place(value: number) {
-        const spot = stairSpot(layout, value);
+        const spot = stairSpot(layoutRef.current, value);
         left.set(spot.x - MASCOT_WIDTH / 2);
-        bottom.set(height - spot.y);
+        bottom.set(heightRef.current - spot.y);
         setFacingRight(spot.toRight);
 
         return spot;
+    }
+
+    /** Titik yang dituju maskot. Begitu pengunjung menggulir sampai lantai, maskot melompat sampai ke lantai. */
+    function goal(): number {
+        const { current, target, jumpDirection } = mover.current;
+        const jumpStart = jumpStartProgress(layoutRef.current);
+
+        if (jumpStart >= 1) {
+            return target;
+        }
+
+        if (current > jumpStart && current < 1) {
+            return jumpDirection > 0 ? 1 : jumpStart;
+        }
+
+        return target > jumpStart ? 1 : target;
+    }
+
+    function advance(now: number) {
+        const state = mover.current;
+        const total = pathCost(layoutRef.current);
+        const destination = goal();
+        const elapsed = Math.min((now - state.last) / 1000, 0.05);
+        const reach =
+            total === 0 ? 1 : (MASCOT_STEPS_PER_SECOND * elapsed) / total;
+        const gap = destination - state.current;
+
+        state.last = now;
+
+        if (
+            state.current >= 1 ||
+            state.current <= jumpStartProgress(layoutRef.current)
+        ) {
+            state.jumpDirection = Math.sign(gap) || state.jumpDirection;
+        }
+
+        state.current =
+            Math.abs(gap) <= reach
+                ? destination
+                : state.current + Math.sign(gap) * reach;
+
+        const spot = place(state.current);
+        const arrived = state.current === goal();
+
+        if (arrived || spot.atFloor || spot.jumping) {
+            setPose(restingPose(layoutRef.current, state.current));
+        } else {
+            setPose(
+                Math.floor(spot.step * 2) % 2 === 0 ? 'jalan-a' : 'jalan-b',
+            );
+        }
+
+        state.frame = arrived ? 0 : window.requestAnimationFrame(advance);
+    }
+
+    function follow() {
+        const state = mover.current;
+
+        if (reduceMotion || pathCost(layoutRef.current) === 0) {
+            state.current = state.target;
+            place(state.current);
+            setPose(restingPose(layoutRef.current, state.current));
+
+            return;
+        }
+
+        if (state.frame === 0) {
+            state.last = performance.now();
+            state.frame = window.requestAnimationFrame(advance);
+        }
     }
 
     function measure() {
@@ -116,37 +194,20 @@ export function StairsScene({ className }: { className?: string }) {
         }
 
         const range = box.height - window.innerHeight;
-        scrolled.set(
-            range <= 0 ? 0 : Math.min(Math.max(-box.top / range, 0), 1),
-        );
+        mover.current.target =
+            range <= 0 ? 0 : Math.min(Math.max(-box.top / range, 0), 1);
+        follow();
     }
 
     useMotionValueEvent(scrollY, 'change', measure);
 
     useEffect(() => {
         measure();
-        place(progress.get());
-        setPose(restingPose(layout, progress.get()));
+        place(mover.current.current);
+        setPose(restingPose(layout, mover.current.current));
     }, [width, height]);
 
-    useEffect(() => () => window.clearTimeout(idleTimer.current), []);
-
-    useMotionValueEvent(progress, 'change', (value) => {
-        const spot = place(value);
-        window.clearTimeout(idleTimer.current);
-
-        if (reduceMotion || spot.atFloor || spot.jumping) {
-            setPose(restingPose(layout, value));
-
-            return;
-        }
-
-        setPose(Math.floor(spot.step * 2) % 2 === 0 ? 'jalan-a' : 'jalan-b');
-        idleTimer.current = window.setTimeout(
-            () => setPose(restingPose(layout, progress.get())),
-            IDLE_AFTER_MS,
-        );
-    });
+    useEffect(() => () => window.cancelAnimationFrame(mover.current.frame), []);
 
     const art = mascotArt[pose];
     const turnable = pose !== 'bawa' && pose !== 'santai';
