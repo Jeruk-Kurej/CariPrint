@@ -14,6 +14,8 @@ declare module '@inertiajs/core' {
             /** Kosong kalau Supabase belum diatur, misalnya saat test. Realtime lalu tidak aktif. */
             supabase: { url: string; publishableKey: string } | null;
             sidebarOpen: boolean;
+            /** Paling banyak tempat yang bisa dibandingkan sekaligus. */
+            compareLimit: number;
             [key: string]: unknown;
         };
     }

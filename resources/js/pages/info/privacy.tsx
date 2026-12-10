@@ -72,6 +72,10 @@ export default function Privacy() {
                         bukan di server, terpisah untuk tiap akun, dan bisa
                         dihapus kapan saja dari halaman Akunku.
                     </p>
+                    <p>
+                        Tempat yang kamu pilih untuk dibandingkan juga hanya
+                        disimpan di browsermu.
+                    </p>
                 </Section>
 
                 <Section title="Pencarian tempat">

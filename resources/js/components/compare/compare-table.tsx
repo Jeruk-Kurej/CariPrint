@@ -6,12 +6,13 @@ import {
     STICKY_EDGE,
 } from '@/components/compare/compare-head';
 import { CompareLegend } from '@/components/compare/compare-legend';
+import { CompareToggle } from '@/components/compare/compare-toggle';
 import { PriceCell } from '@/components/compare/price-cell';
-import { OpenStatusBadge } from '@/components/directory/open-status-badge';
+import { OpenStatusText } from '@/components/directory/open-status-badge';
 import { Button } from '@/components/ui/button';
 import { useColumnSnap } from '@/hooks/use-column-snap';
 import { useScrollHint } from '@/hooks/use-scroll-hint';
-import { cheapestForVisible, rowKey } from '@/lib/compare';
+import { cheapestForVisible, rowKey, sortByPrice } from '@/lib/compare';
 import type { CompareRow } from '@/lib/compare';
 import { cn } from '@/lib/utils';
 import { show } from '@/routes/directory';
@@ -28,11 +29,9 @@ export type CompareShop = {
 };
 
 /**
- * Satu baris per tempat printing, satu kolom per layanan. Dengan orientasi ini,
- * penambahan tempat baru selalu memanjang ke bawah, bukan melebar ke kanan.
- * Barisnya dimunculkan bertahap supaya ratusan tempat tetap ringan di HP.
- * Tingginya dibatasi supaya judul kolom dan garis geser selalu kelihatan. Kalau kolomnya tidak muat,
- * tabel bisa digeser per kolom dan ada bayangan petunjuk di tepi kanan.
+ * Satu baris per tempat printing, satu kolom per layanan di tab yang dipilih. Judul kolom bisa ditekan untuk
+ * mengurutkan dari yang termurah. Barisnya dimunculkan bertahap supaya ratusan tempat tetap ringan di HP.
+ * Tingginya dibatasi supaya judul kolom dan garis geser selalu kelihatan.
  */
 export function CompareTable({
     shops,
@@ -46,7 +45,10 @@ export function CompareTable({
     const scroll = useScrollHint<HTMLDivElement>();
     const snap = useColumnSnap(scroll.ref);
     const [limit, setLimit] = useState(PAGE_SIZE);
-    const shownIndices = shopIndices.slice(0, limit);
+    const [sortKey, setSortKey] = useState<string | null>(null);
+    const sortRow = rows.find((row) => rowKey(row) === sortKey);
+    const ordered = sortRow ? sortByPrice(sortRow, shopIndices) : shopIndices;
+    const shownIndices = ordered.slice(0, limit);
     const cheapestByRow = rows.map((row) =>
         cheapestForVisible(row, shopIndices),
     );
@@ -66,6 +68,10 @@ export function CompareTable({
                             shopCount={shopIndices.length}
                             scrolled={snap.scrolled}
                             endSpace={snap.endSpace}
+                            sortKey={sortRow ? sortKey : null}
+                            onSort={(key) =>
+                                setSortKey(key === sortKey ? null : key)
+                            }
                         />
                         <tbody>
                             {shownIndices.map((shopIndex) => {
@@ -79,36 +85,44 @@ export function CompareTable({
                                         <th
                                             scope="row"
                                             className={cn(
-                                                'sticky left-0 z-10 bg-card px-2 py-2 text-left align-top font-normal transition-colors group-hover:bg-secondary md:px-4',
+                                                'sticky left-0 z-10 bg-card px-2 py-1.5 text-left font-normal transition-colors group-hover:bg-secondary md:px-4',
                                                 snap.scrolled && STICKY_EDGE,
                                             )}
                                         >
-                                            <div className="flex flex-col items-start gap-1">
-                                                <Link
-                                                    href={
-                                                        show({
-                                                            shop: shop.slug,
-                                                        }).url
-                                                    }
-                                                    title={shop.name}
-                                                    className={`flex min-h-11 items-center font-display font-semibold text-foreground hover:underline ${NAME_WIDTH}`}
-                                                >
-                                                    <span className="line-clamp-3 break-words md:line-clamp-2">
-                                                        {shop.name}
-                                                    </span>
-                                                </Link>
-                                                {shop.openState !== 'open' && (
-                                                    <OpenStatusBadge
+                                            <div
+                                                className={`flex items-center gap-2 ${NAME_WIDTH}`}
+                                            >
+                                                <CompareToggle
+                                                    look="icon"
+                                                    shop={{
+                                                        slug: shop.slug,
+                                                        name: shop.name,
+                                                    }}
+                                                />
+                                                <div className="flex min-w-0 flex-col items-start">
+                                                    <Link
+                                                        href={
+                                                            show({
+                                                                shop: shop.slug,
+                                                            }).url
+                                                        }
+                                                        title={shop.name}
+                                                        className="font-display leading-tight font-semibold text-foreground hover:underline"
+                                                    >
+                                                        <span className="line-clamp-2 break-words">
+                                                            {shop.name}
+                                                        </span>
+                                                    </Link>
+                                                    <OpenStatusText
                                                         state={shop.openState}
-                                                        size="sm"
                                                     />
-                                                )}
+                                                </div>
                                             </div>
                                         </th>
                                         {rows.map((row, rowIndex) => (
                                             <td
                                                 key={rowKey(row)}
-                                                className="snap-start px-2 py-2 text-left align-top whitespace-nowrap tabular-nums md:px-4"
+                                                className="snap-start px-2 py-1.5 text-left align-middle whitespace-nowrap md:px-4"
                                             >
                                                 <PriceCell
                                                     price={

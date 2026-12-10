@@ -1,8 +1,10 @@
 import { colorLabel } from '@/lib/labels';
+import { selected } from '@/routes/compare';
 
 export type PriceMark = {
     note: string | null;
     startsFrom: boolean;
+    estimated?: boolean;
 };
 
 export type CompareRow = {
@@ -72,4 +74,47 @@ export function cheapestForVisible(
             .filter((item) => item.price === lowest)
             .map((item) => item.index),
     );
+}
+
+export type CompareTab =
+    | 'print-a4'
+    | 'print-f4'
+    | 'print-a3'
+    | 'photocopy'
+    | 'other';
+
+export const compareTabs: { id: CompareTab; label: string }[] = [
+    { id: 'print-a4', label: 'Print A4' },
+    { id: 'print-f4', label: 'Print F4' },
+    { id: 'print-a3', label: 'Print A3' },
+    { id: 'photocopy', label: 'Fotokopi' },
+    { id: 'other', label: 'Jilid & lainnya' },
+];
+
+/** Satu tab berisi sedikit kolom saja, jadi tabelnya muat tanpa banyak digeser. */
+export function tabOf(row: CompareRow): CompareTab {
+    if (row.service === 'Print') {
+        return `print-${row.paperSize}` as CompareTab;
+    }
+
+    return row.service === 'Photocopy' ? 'photocopy' : 'other';
+}
+
+/** Urut dari harga paling murah di kolom ini. Tempat tanpa harga di kolom itu pindah ke paling bawah. */
+export function sortByPrice(row: CompareRow, shopIndices: number[]): number[] {
+    return [...shopIndices].sort((a, b) => {
+        const priceA = row.prices[a];
+        const priceB = row.prices[b];
+
+        if (priceA === null || priceB === null) {
+            return priceA === priceB ? 0 : priceA === null ? 1 : -1;
+        }
+
+        return priceA - priceB;
+    });
+}
+
+/** Link perbandingan tempat pilihan, bisa dibagikan karena isinya hanya nama tempat di URL. */
+export function pickedUrl(slugs: string[]): string {
+    return selected({ query: { toko: slugs.join(',') } }).url;
 }
