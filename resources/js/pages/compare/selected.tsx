@@ -12,7 +12,6 @@ import { useComparePicks } from '@/hooks/use-compare-picks';
 import type { CompareRow } from '@/lib/compare';
 import { pickedUrl } from '@/lib/compare';
 import { index as compareIndex } from '@/routes/compare';
-import { index as directory } from '@/routes/directory';
 
 type Props = {
     shops: PickedShopColumn[];
@@ -75,10 +74,12 @@ export default function CompareSelected({ shops, rows }: Props) {
                 {shops.length < 2 ? (
                     <EmptyState
                         title="Pilih minimal 2 tempat dulu"
-                        hint="Tekan Bandingkan di kartu tempat atau tombol + di tabel harga."
+                        hint="Tekan tombol + di tabel Bandingkan harga untuk memilih tempat."
                     >
                         <Button asChild className="mt-3 min-h-11">
-                            <Link href={directory().url}>Cari tempat</Link>
+                            <Link href={compareIndex().url}>
+                                Ke tabel harga
+                            </Link>
                         </Button>
                     </EmptyState>
                 ) : (
@@ -96,7 +97,7 @@ export default function CompareSelected({ shops, rows }: Props) {
                                         variant="outline"
                                         className="min-h-11"
                                     >
-                                        <Link href={directory().url}>
+                                        <Link href={compareIndex().url}>
                                             <Plus aria-hidden />
                                             Tambah tempat
                                         </Link>
