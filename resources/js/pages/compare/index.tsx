@@ -29,7 +29,7 @@ export default function CompareIndex({
         (tab) => tab.id === 'all' || rows.some((row) => tabOf(row) === tab.id),
     );
     const [chosenTab, setTab] = useState<CompareTab | null>(null);
-    const activeTab = chosenTab ?? tabs[1]?.id ?? tabs[0]?.id;
+    const activeTab = chosenTab ?? tabs[0]?.id;
     const [onlyOpen, setOnlyOpen] = useState(false);
     const [query, setQuery] = useState('');
 

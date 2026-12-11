@@ -229,7 +229,7 @@ export function StairsScene({ className }: { className?: string }) {
         setPanting(panting);
 
         if (panting) {
-            setPose('santai');
+            setPose('capek');
         } else if (arrived || spot.atFloor || spot.jumping) {
             setPose(restingPose(layoutRef.current, state.current));
         } else {
@@ -283,7 +283,7 @@ export function StairsScene({ className }: { className?: string }) {
     useEffect(() => () => window.cancelAnimationFrame(mover.current.frame), []);
 
     const art = mascotArt[pose];
-    const turnable = pose !== 'bawa' && pose !== 'santai';
+    const turnable = pose !== 'bawa' && pose !== 'santai' && pose !== 'capek';
 
     return (
         <div

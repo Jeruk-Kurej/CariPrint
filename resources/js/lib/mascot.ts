@@ -1,5 +1,6 @@
 export type MascotPose =
     | 'santai'
+    | 'capek'
     | 'nahan'
     | 'gepeng'
     | 'jalan-a'
@@ -14,6 +15,7 @@ export const mascotArt: Record<
     { src: string; width: number; height: number }
 > = {
     santai: { src: '/mascot/santai.svg', width: 516, height: 494 },
+    capek: { src: '/mascot/capek.svg', width: 516, height: 494 },
     nahan: { src: '/mascot/nahan.svg', width: 575, height: 416 },
     gepeng: { src: '/mascot/gepeng.svg', width: 796, height: 217 },
     'jalan-a': { src: '/mascot/jalan-a.svg', width: 520, height: 498 },
