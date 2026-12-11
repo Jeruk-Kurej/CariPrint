@@ -349,19 +349,21 @@ export function StairsScene({ className }: { className?: string }) {
                         }}
                         className="absolute max-w-none"
                     />
-                    {panting && (
-                        <motion.div
-                            style={{
-                                left,
-                                bottom,
-                                width: MASCOT_WIDTH,
-                                height: (MASCOT_WIDTH * art.height) / art.width,
-                            }}
-                            className="absolute"
-                        >
-                            <PantingMarks />
-                        </motion.div>
-                    )}
+                    <motion.div
+                        style={{
+                            left,
+                            bottom,
+                            width: MASCOT_WIDTH,
+                            height: (MASCOT_WIDTH * art.height) / art.width,
+                        }}
+                        className="absolute"
+                    >
+                        <span className="absolute bottom-full left-1/2 mb-1 flex -translate-x-1/2 items-center gap-1 rounded-full bg-foreground/85 px-2 py-0.5 font-display text-[11px] leading-none font-bold whitespace-nowrap text-background">
+                            <span className="size-1.5 rounded-full bg-highlight" />
+                            Cipiw
+                        </span>
+                        {panting && <PantingMarks />}
+                    </motion.div>
                 </>
             )}
         </div>
