@@ -65,59 +65,33 @@ test('compare page leaves out estimated prices and shops that only have estimate
         ->where('withoutVerifiedPrices', 1));
 });
 
-test('picked shops are lined up in the order asked and keep estimated prices with their source', function () {
-    $verified = Shop::factory()->create(['name' => 'Alfa Print', 'slug' => 'alfa-print']);
-    PriceList::factory()->for($verified)->verified()->create(['paper_size' => PaperSize::A4, 'price' => 500]);
-    $estimated = Shop::factory()->create(['name' => 'Beta Print', 'slug' => 'beta-print']);
-    PriceList::factory()->for($estimated)->create(['paper_size' => PaperSize::A4, 'price' => 300]);
+test('the picked shops page lines up the chosen published shops in the order they were picked', function () {
+    $print = ['service' => ShopService::Print, 'paper_size' => PaperSize::A4, 'color_mode' => ColorMode::BlackWhite, 'unit' => PriceUnit::Page];
+    PriceList::factory()->for(Shop::factory()->create(['slug' => 'alfa', 'whatsapp' => '6281234']))->verified()->create([...$print, 'price' => 500]);
+    PriceList::factory()->for(Shop::factory()->create(['slug' => 'beta']))->create([...$print, 'price' => 400]);
+    Shop::factory()->draft()->create(['slug' => 'draf']);
 
-    $this->get('/bandingkan/pilihan?tempat[]=beta-print&tempat[]=alfa-print')
+    $this->get('/bandingkan/pilihan?toko=beta,draf,tidak-ada,alfa,beta')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('compare/pick')
-            ->where('shops.0.slug', 'beta-print')
-            ->where('shops.1.slug', 'alfa-print')
-            ->where('rows.0.prices', [300, 500])
-            ->where('rows.0.sources', ['estimated', 'verified'])
-            ->where('rows.0.cheapest', []));
-});
-
-test('only confirmed prices can be the cheapest when picking shops', function () {
-    foreach ([['one', 500], ['two', 300]] as [$slug, $price]) {
-        $shop = Shop::factory()->create(['slug' => $slug]);
-        PriceList::factory()->for($shop)->verified()->create(['paper_size' => PaperSize::A4, 'price' => $price]);
-    }
-
-    $this->get('/bandingkan/pilihan?tempat[]=one&tempat[]=two')
-        ->assertInertia(fn (Assert $page) => $page->where('rows.0.cheapest', [1]));
-});
-
-test('picking leaves out drafts, unknown slugs and anything past three shops', function () {
-    foreach (['a', 'b', 'c', 'd'] as $slug) {
-        PriceList::factory()->for(Shop::factory()->create(['slug' => $slug]))->verified()->create();
-    }
-    PriceList::factory()->for(Shop::factory()->draft()->create(['slug' => 'draf']))->verified()->create();
-
-    $this->get('/bandingkan/pilihan?tempat[]=a&tempat[]=draf&tempat[]=nope&tempat[]=b')
-        ->assertInertia(fn (Assert $page) => $page
+            ->component('compare/selected')
             ->has('shops', 2)
-            ->where('shops.0.slug', 'a')
-            ->where('shops.1.slug', 'b'));
-
-    $this->get('/bandingkan/pilihan?tempat[]=a&tempat[]=b&tempat[]=c&tempat[]=d')
-        ->assertInertia(fn (Assert $page) => $page->has('shops', 3)->where('shops.2.slug', 'c'));
+            ->where('shops.0.slug', 'beta')
+            ->where('shops.1.whatsapp', '6281234')
+            ->where('rows.0.prices', [400, 500])
+            ->where('rows.0.marks.0.estimated', true));
 });
 
-test('picking suggests published shops with prices that match the words typed', function () {
-    PriceList::factory()->for(Shop::factory()->create(['name' => 'Mawar Copy', 'address' => 'Jl. Raya Made', 'slug' => 'mawar']))->create();
-    PriceList::factory()->for(Shop::factory()->create(['name' => 'Melati Print', 'address' => 'Jl. Raya Made', 'slug' => 'melati']))->create();
-    PriceList::factory()->for(Shop::factory()->create(['name' => 'Mawar Lain', 'address' => 'Jl. Gubeng', 'slug' => 'lain']))->create();
-    Shop::factory()->create(['name' => 'Mawar Tanpa Harga', 'slug' => 'tanpa']);
+test('the picked shops page takes at most the configured number of shops', function () {
+    config(['cariprint.compare.max_shops' => 2]);
+    Shop::factory()->createMany([['slug' => 'a'], ['slug' => 'b'], ['slug' => 'c']]);
 
-    $this->get('/bandingkan/pilihan?tempat[]=melati&cari=mawar made')
-        ->assertInertia(fn (Assert $page) => $page
-            ->has('suggestions', 1)
-            ->where('suggestions.0.slug', 'mawar'));
+    $this->get('/bandingkan/pilihan?toko=a,b,c')
+        ->assertInertia(fn (Assert $page) => $page->has('shops', 2)->where('shops.1.slug', 'b'));
+});
 
-    $this->get('/bandingkan/pilihan?cari=m')->assertInertia(fn (Assert $page) => $page->has('suggestions', 0));
+test('the picked shops page opens empty without a selection', function () {
+    $this->get('/bandingkan/pilihan')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->has('shops', 0)->has('rows', 0));
 });

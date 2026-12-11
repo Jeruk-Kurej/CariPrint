@@ -6,8 +6,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
  * menutupnya, lalu bingkai kembali ke tempat semula.
  *
  * `slotRef` dipasang di pembungkus yang menjaga tempat di halaman, `frameRef` di bingkai yang dipindah.
+ *
+ * `detach: false` membiarkan bingkai di tempatnya dan hanya memakai `fixed`. Pakai ini kalau isinya punya tombol
+ * React (urutkan, pilih tempat), karena klik di luar akar React tidak sampai ke `onClick`.
  */
-export function useFullscreen() {
+export function useFullscreen({ detach = true }: { detach?: boolean } = {}) {
     const [expanded, setExpanded] = useState(false);
     const slotRef = useRef<HTMLDivElement>(null);
     const frameRef = useRef<HTMLDivElement>(null);
@@ -16,7 +19,7 @@ export function useFullscreen() {
         const slot = slotRef.current;
         const frame = frameRef.current;
 
-        if (!slot || !frame) {
+        if (!detach || !slot || !frame) {
             return;
         }
 
@@ -36,7 +39,7 @@ export function useFullscreen() {
             frame.removeEventListener('click', closeOnClick);
             slot.appendChild(frame);
         };
-    }, [expanded]);
+    }, [expanded, detach]);
 
     useEffect(() => {
         if (!expanded) {
@@ -63,6 +66,7 @@ export function useFullscreen() {
     return {
         expanded,
         open: () => setExpanded(true),
+        close: () => setExpanded(false),
         slotRef,
         frameRef,
     };

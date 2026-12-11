@@ -40,3 +40,24 @@ export function OpenStatusBadge({
         </span>
     );
 }
+
+const textColors: Record<OpenState, string> = {
+    open: 'text-status-open',
+    closing_soon: 'text-status-closing',
+    closed: 'text-muted-foreground',
+};
+
+/** Versi ringan untuk tabel: titik dan kata saja, supaya tiap baris sama tinggi dan tidak ramai. */
+export function OpenStatusText({ state }: { state: OpenState }) {
+    return (
+        <span
+            className={`inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap ${textColors[state]}`}
+        >
+            <span
+                className="size-1.5 shrink-0 rounded-full bg-current"
+                aria-hidden
+            />
+            {labels[state]}
+        </span>
+    );
+}

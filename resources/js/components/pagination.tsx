@@ -1,7 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import type { FormEvent } from 'react';
+import type { FormEvent, KeyboardEvent } from 'react';
 import { useState } from 'react';
-import { pageItems } from '@/lib/pagination';
 
 type Props = {
     page: number;
@@ -9,120 +8,106 @@ type Props = {
     onChange: (page: number) => void;
 };
 
-const button =
-    'size-11 items-center justify-center rounded-full border-2 text-sm font-semibold tabular-nums transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40';
+const arrow =
+    'inline-flex size-11 items-center justify-center rounded-full border-2 border-foreground/15 bg-card transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40';
 
-const JUMP_FROM_PAGES = 7;
+/**
+ * Nomor halaman aktif yang bisa langsung diketik. Enter atau keluar dari kolom membuka halamannya, Esc mengembalikan
+ * nomor semula, dan angka di luar rentang dibulatkan ke halaman pertama atau terakhir.
+ */
+function PageField({ page, totalPages, onChange }: Props) {
+    const [draft, setDraft] = useState(String(page));
 
-/** Kolom "Ke halaman", hanya untuk daftar yang cukup panjang. */
-function PageJump({
-    totalPages,
-    onChange,
-}: Pick<Props, 'totalPages' | 'onChange'>) {
-    const [value, setValue] = useState('');
+    function commit(event?: FormEvent) {
+        event?.preventDefault();
+        const target = Number(draft);
 
-    function submit(event: FormEvent) {
-        event.preventDefault();
+        if (draft === '' || !Number.isFinite(target)) {
+            setDraft(String(page));
 
-        const target = Math.round(Number(value));
+            return;
+        }
 
-        if (target >= 1 && target <= totalPages) {
-            onChange(target);
-            setValue('');
+        const clamped = Math.min(Math.max(target, 1), totalPages);
+        setDraft(String(clamped));
+
+        if (clamped !== page) {
+            onChange(clamped);
+        }
+    }
+
+    function revertOnEscape(event: KeyboardEvent<HTMLInputElement>) {
+        if (event.key === 'Escape') {
+            setDraft(String(page));
+            event.currentTarget.blur();
         }
     }
 
     return (
-        <form
-            onSubmit={submit}
-            className="flex items-center justify-center gap-2 text-sm"
-        >
-            <label htmlFor="ke-halaman" className="font-semibold">
-                Ke halaman
-            </label>
+        <form onSubmit={commit}>
             <input
-                id="ke-halaman"
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min={1}
-                max={totalPages}
-                value={value}
-                onChange={(event) => setValue(event.target.value)}
-                placeholder={`1–${totalPages}`}
-                className="min-h-11 w-24 rounded-full border-2 border-foreground/15 bg-background px-3 text-center tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                pattern="[0-9]*"
+                enterKeyHint="go"
+                maxLength={String(totalPages).length}
+                value={draft}
+                onChange={(event) =>
+                    setDraft(event.target.value.replace(/\D/gu, ''))
+                }
+                onFocus={(event) => event.currentTarget.select()}
+                onKeyDown={revertOnEscape}
+                onBlur={() => commit()}
+                aria-label={`Halaman, 1 sampai ${totalPages}`}
+                title="Ketik nomor halaman"
+                className="h-11 w-16 rounded-full border-2 border-foreground/15 bg-card text-center text-sm font-bold tabular-nums transition-colors outline-none hover:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring"
             />
-            <button
-                type="submit"
-                className="min-h-11 rounded-full border-2 border-foreground/15 bg-card px-4 font-semibold transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-                OK
-            </button>
         </form>
     );
 }
 
-/** Navigasi halaman bernomor. Tombol minimal 44px supaya mudah diketuk di ponsel. */
+/**
+ * Navigasi halaman ringkas: panah sebelumnya dan berikutnya, dengan nomor halaman aktif yang bisa diketik untuk
+ * lompat langsung. Satu bentuk untuk ponsel dan layar lebar. Tombol minimal 44px supaya mudah diketuk.
+ */
 export function Pagination({ page, totalPages, onChange }: Props) {
     if (totalPages <= 1) {
         return null;
     }
 
     return (
-        <div className="flex flex-col gap-3">
-            <nav
-                aria-label="Halaman daftar tempat"
-                className="flex flex-wrap items-center justify-center gap-2"
+        <nav
+            aria-label="Pilih halaman"
+            className="flex items-center justify-center gap-3"
+        >
+            <button
+                type="button"
+                aria-label="Halaman sebelumnya"
+                disabled={page === 1}
+                onClick={() => onChange(page - 1)}
+                className={arrow}
             >
-                <button
-                    type="button"
-                    aria-label="Halaman sebelumnya"
-                    disabled={page === 1}
-                    onClick={() => onChange(page - 1)}
-                    className={`${button} inline-flex border-foreground/15 bg-card hover:border-primary`}
-                >
-                    <ChevronLeft className="size-5" aria-hidden />
-                </button>
-                <span
-                    aria-live="polite"
-                    className="min-w-24 text-center text-sm font-semibold tabular-nums sm:hidden"
-                >
-                    Hal. {page} dari {totalPages}
-                </span>
-                {pageItems(page, totalPages).map((item, index) =>
-                    item === 'gap' ? (
-                        <span
-                            key={`gap-${index}`}
-                            aria-hidden
-                            className="hidden px-1 text-muted-foreground sm:inline"
-                        >
-                            …
-                        </span>
-                    ) : (
-                        <button
-                            key={item}
-                            type="button"
-                            aria-label={`Halaman ${item}`}
-                            aria-current={item === page ? 'page' : undefined}
-                            onClick={() => onChange(item)}
-                            className={`${button} hidden sm:inline-flex ${item === page ? 'border-primary bg-primary text-primary-foreground' : 'border-foreground/15 bg-card hover:border-primary'}`}
-                        >
-                            {item}
-                        </button>
-                    ),
-                )}
-                <button
-                    type="button"
-                    aria-label="Halaman berikutnya"
-                    disabled={page === totalPages}
-                    onClick={() => onChange(page + 1)}
-                    className={`${button} inline-flex border-foreground/15 bg-card hover:border-primary`}
-                >
-                    <ChevronRight className="size-5" aria-hidden />
-                </button>
-            </nav>
-            {totalPages > JUMP_FROM_PAGES && (
-                <PageJump totalPages={totalPages} onChange={onChange} />
-            )}
-        </div>
+                <ChevronLeft className="size-5" aria-hidden />
+            </button>
+            <div className="flex items-center gap-2 text-sm font-semibold">
+                <span>Halaman</span>
+                <PageField
+                    key={page}
+                    page={page}
+                    totalPages={totalPages}
+                    onChange={onChange}
+                />
+                <span className="tabular-nums">dari {totalPages}</span>
+            </div>
+            <button
+                type="button"
+                aria-label="Halaman berikutnya"
+                disabled={page === totalPages}
+                onClick={() => onChange(page + 1)}
+                className={arrow}
+            >
+                <ChevronRight className="size-5" aria-hidden />
+            </button>
+        </nav>
     );
 }

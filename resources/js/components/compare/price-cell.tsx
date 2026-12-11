@@ -1,18 +1,20 @@
+import { EstimateMark } from '@/components/directory/price-source-badge';
 import { formatRupiah } from '@/lib/format';
-import { PriceSourceBadge } from '@/components/directory/price-source-badge';
 import type { PriceMark } from '@/lib/compare';
+import { cn } from '@/lib/utils';
 
+/**
+ * Harga dengan berat biasa supaya kolom tidak terasa seperti dinding angka. Yang termurah cukup diberi warna hijau
+ * dan perkiraan cukup diberi ≈; artinya dijelaskan sekali di legenda tabel, tidak ditulis ulang di tiap sel.
+ */
 export function PriceCell({
     price,
     mark,
     cheapest,
-    source = null,
 }: {
     price: number | null;
     mark: PriceMark | null;
     cheapest: boolean;
-    /** Kalau diisi, asal harga ikut ditampilkan: centang terverifikasi atau label Perkiraan. */
-    source?: 'verified' | 'estimated' | null;
 }) {
     if (price === null) {
         return (
@@ -23,33 +25,29 @@ export function PriceCell({
     }
 
     return (
-        <>
-            <span className="flex min-h-11 items-center gap-1.5">
-                <span
-                    className={`rounded-sm px-1.5 font-display text-base font-bold md:text-lg ${cheapest ? 'bg-highlight text-highlight-foreground' : ''}`}
-                >
-                    {mark?.startsFrom && (
-                        <span className="mr-1 text-xs font-normal text-muted-foreground">
-                            mulai
-                        </span>
-                    )}
-                    {formatRupiah(price)}
-                    {cheapest && (
-                        <span className="sr-only">, paling murah</span>
-                    )}
-                </span>
-                {source === 'verified' && <PriceSourceBadge source={source} />}
+        <span className="flex min-h-11 flex-col items-start justify-center gap-0.5">
+            <span
+                className={cn(
+                    'text-base tabular-nums',
+                    cheapest
+                        ? 'font-bold text-status-open'
+                        : 'font-medium text-foreground',
+                )}
+            >
+                {mark?.estimated && <EstimateMark />}{' '}
+                {mark?.startsFrom && (
+                    <span className="mr-1 text-xs font-normal text-muted-foreground">
+                        mulai
+                    </span>
+                )}
+                {formatRupiah(price)}
+                {cheapest && <span className="sr-only">, termurah</span>}
             </span>
-            {source === 'estimated' && (
-                <span className="-mt-1 mb-1 block px-1.5">
-                    <PriceSourceBadge source={source} />
-                </span>
-            )}
             {mark?.note && (
-                <span className="-mt-2 block w-28 px-1.5 text-xs leading-snug whitespace-normal text-muted-foreground md:w-36">
+                <span className="block w-28 text-xs leading-snug whitespace-normal text-muted-foreground md:w-36">
                     {mark.note}
                 </span>
             )}
-        </>
+        </span>
     );
 }

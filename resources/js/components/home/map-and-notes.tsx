@@ -21,7 +21,7 @@ const notes = [
     },
     {
         title: 'Cara kerja',
-        text: 'Penjelasan status Buka, label Perkiraan, dan cara hitung jarak serta biaya.',
+        text: 'Penjelasan status Buka, tanda harga perkiraan, dan cara hitung jarak serta biaya.',
         href: howItWorks().url,
         paper: 'bg-note-mint -rotate-[0.6deg]',
     },

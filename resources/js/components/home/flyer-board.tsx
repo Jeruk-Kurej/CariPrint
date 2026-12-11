@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { FlyerCard } from '@/components/directory/flyer-card';
+import { PriceMarksLegend } from '@/components/directory/price-source-badge';
 import { index as directoryIndex } from '@/routes/directory';
 import type { ShopSummary } from '@/types';
 
@@ -31,6 +32,7 @@ export function FlyerBoard({ featured, shops }: Props) {
                     Tempat print yang sedang buka dan sudah ada daftar harganya,
                     diurutkan dari yang termurah.
                 </p>
+                <PriceMarksLegend className="w-full" />
                 <Link
                     href={directoryIndex().url}
                     className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4"
