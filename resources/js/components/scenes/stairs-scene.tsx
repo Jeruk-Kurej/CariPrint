@@ -143,6 +143,7 @@ export function StairsScene({ className }: { className?: string }) {
         current: 0,
         target: 0,
         jumpDirection: 1,
+        direction: 1,
         frame: 0,
         last: 0,
         sprinted: false,
@@ -157,7 +158,10 @@ export function StairsScene({ className }: { className?: string }) {
         const spot = stairSpot(layoutRef.current, value);
         left.set(spot.x - MASCOT_WIDTH / 2);
         bottom.set(heightRef.current - spot.y);
-        setFacingRight(spot.toRight);
+        // Naik tangga ia menghadap ke depan juga, jadi arahnya berbalik dari arah tangganya yang menurun.
+        setFacingRight(
+            mover.current.direction > 0 ? spot.toRight : !spot.toRight,
+        );
 
         return spot;
     }
@@ -194,6 +198,7 @@ export function StairsScene({ className }: { className?: string }) {
                   );
 
         state.last = now;
+        state.direction = Math.sign(gap) || state.direction;
 
         if (gapSteps > SPRINT_GAP_STEPS) {
             state.sprinted = true;
