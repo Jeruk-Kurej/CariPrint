@@ -30,7 +30,7 @@ export function PriceCell({
                 className={cn(
                     'text-base tabular-nums',
                     cheapest
-                        ? '-ml-1.5 rounded-md bg-highlight px-1.5 font-display font-extrabold text-highlight-foreground'
+                        ? '-ml-1.5 rounded-md bg-highlight px-1.5 font-medium text-highlight-foreground'
                         : 'font-medium text-foreground',
                 )}
             >
