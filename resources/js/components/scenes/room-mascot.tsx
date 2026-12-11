@@ -34,6 +34,32 @@ function PoseImage({
     );
 }
 
+/** Papan nama kecil di atas kepala, sama seperti Cipiw di tangga. Tidak ikut berbalik arah supaya tulisannya terbaca. */
+function NamePlate({ pose }: { pose: MascotPose }) {
+    const top = -mascotArt[pose].height * SCALE - 10;
+
+    return (
+        <g transform={`translate(0 ${top})`} className="select-none">
+            <rect
+                x={-28}
+                y={-16}
+                width={56}
+                height={18}
+                rx={9}
+                className="fill-foreground opacity-85"
+            />
+            <circle cx={-17} cy={-7} r={3} className="fill-highlight" />
+            <text
+                x={-9}
+                y={-3}
+                className="fill-background font-display text-[11px] font-bold"
+            >
+                Cipiw
+            </text>
+        </g>
+    );
+}
+
 /**
  * Maskot ruang print yang terus bergerak mengikuti `roomFrame`. Bentuk dan posisinya diubah langsung tiap frame,
  * sedangkan pose hanya dirender ulang saat berganti; transparansi pose baru dipasang setelah render itu, supaya
@@ -97,6 +123,7 @@ export function RoomMascot() {
                     <PoseImage pose={look.blendPose} imageRef={overlay} />
                 )}
             </g>
+            <NamePlate pose={look.pose} />
         </g>
     );
 }
