@@ -84,7 +84,7 @@ return [
 
     'compare' => [
         // Most shops a student can line up side by side on the "Bandingkan toko pilihan" page.
-        'max_shops' => 4,
+        'max_shops' => 3,
     ],
 
     'directory' => [

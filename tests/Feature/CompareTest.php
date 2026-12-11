@@ -71,7 +71,7 @@ test('the picked shops page lines up the chosen published shops in the order the
     PriceList::factory()->for(Shop::factory()->create(['slug' => 'beta']))->create([...$print, 'price' => 400]);
     Shop::factory()->draft()->create(['slug' => 'draf']);
 
-    $this->get('/bandingkan/pilihan?toko=beta,draf,tidak-ada,alfa,beta')
+    $this->get('/bandingkan/pilihan?toko=beta,alfa,draf,tidak-ada,beta')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('compare/selected')
