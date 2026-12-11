@@ -32,7 +32,7 @@ export function FlyerBoard({ featured, shops }: Props) {
                     Tempat print yang sedang buka dan sudah ada daftar harganya,
                     diurutkan dari yang termurah.
                 </p>
-                <PriceMarksLegend className="w-full" />
+                <PriceMarksLegend className="w-full" estimateInWords />
                 <Link
                     href={directoryIndex().url}
                     className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4"

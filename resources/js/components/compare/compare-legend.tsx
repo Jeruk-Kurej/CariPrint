@@ -17,7 +17,9 @@ export function CompareLegend({
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-muted-foreground">
             <ul className="flex flex-wrap items-center gap-x-3 gap-y-2 [&>li+li]:border-l [&>li+li]:border-foreground/20 [&>li+li]:pl-3">
                 <li>
-                    <span className="font-bold text-status-open">Hijau</span> =
+                    <span className="mr-1.5 rounded-md bg-highlight px-1.5 font-display font-extrabold text-highlight-foreground">
+                        Rp
+                    </span>
                     paling murah
                 </li>
                 {estimates && (

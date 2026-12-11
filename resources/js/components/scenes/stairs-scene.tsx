@@ -23,8 +23,14 @@ import type { Flight, StairLayout } from '@/lib/mascot-stairs';
 import { cn } from '@/lib/utils';
 
 const MASCOT_WIDTH = 92;
-/** Kecepatan maskot, tetap, dalam langkah per detik. Lompatan bernilai beberapa langkah, jadi ikut tetap. */
+/** Kecepatan jalan paling pelan, dalam langkah per detik. Lompatan bernilai beberapa langkah, jadi ikut tetap. */
 const MASCOT_STEPS_PER_SECOND = 6;
+/** Seberapa cepat maskot menyusul posisi scroll: tiap detik ia menutup sekian kali jaraknya. Makin jauh, makin cepat. */
+const CATCH_UP_GAIN = 7;
+/** Tertinggal sejauh ini (dalam langkah) berarti pengunjung menggulir kencang, maskot harus berlari dan akan kehabisan napas. */
+const SPRINT_GAP_STEPS = 5;
+/** Lama maskot mengatur napas setelah berlari, dalam milidetik. */
+const PANT_MS = 1700;
 
 /** Satu putaran tangga: anak tangga di atas dan papan miring sejajar di bawahnya, ujungnya masuk ke bordes. */
 function StairFlight({
@@ -92,15 +98,19 @@ export function StairsScene({ className }: { className?: string }) {
     const bottom = useMotionValue(0);
     const [pose, setPose] = useState<MascotPose>('lambai');
     const [facingRight, setFacingRight] = useState(true);
-    // Posisi maskot (`current`) selalu mengejar posisi scroll (`target`) dengan kecepatan tetap. Kalau pengunjung
-    // menggulir lebih cepat, maskot tertinggal lalu menyusul dengan langkah yang sama, dan di awal ia berjalan turun
-    // dari atas. `jumpDirection` mengingat arah saat masuk ke lompatan supaya lompatan tidak berhenti di tengah udara.
+    const breath = useMotionValue(1);
+    // Posisi maskot (`current`) mengikuti posisi scroll (`target`): makin jauh tertinggal makin cepat ia berlari.
+    // Kalau pengunjung menggulir kencang sampai maskot harus berlari (`sprinted`), setelah sampai ia kehabisan napas
+    // (`pantUntil`) sebelum kembali siap. `jumpDirection` mengingat arah saat masuk ke lompatan supaya lompatan
+    // tidak berhenti di tengah udara.
     const mover = useRef({
         current: 0,
         target: 0,
         jumpDirection: 1,
         frame: 0,
         last: 0,
+        sprinted: false,
+        pantUntil: 0,
     });
     const layoutRef = useRef(layout);
     const heightRef = useRef(height);
@@ -137,11 +147,21 @@ export function StairsScene({ className }: { className?: string }) {
         const total = pathCost(layoutRef.current);
         const destination = goal();
         const elapsed = Math.min((now - state.last) / 1000, 0.05);
-        const reach =
-            total === 0 ? 1 : (MASCOT_STEPS_PER_SECOND * elapsed) / total;
         const gap = destination - state.current;
+        const gapSteps = Math.abs(gap) * total;
+        const reach =
+            total === 0
+                ? 1
+                : Math.max(
+                      (MASCOT_STEPS_PER_SECOND * elapsed) / total,
+                      Math.abs(gap) * CATCH_UP_GAIN * elapsed,
+                  );
 
         state.last = now;
+
+        if (gapSteps > SPRINT_GAP_STEPS) {
+            state.sprinted = true;
+        }
 
         if (
             state.current >= 1 ||
@@ -158,7 +178,22 @@ export function StairsScene({ className }: { className?: string }) {
         const spot = place(state.current);
         const arrived = state.current === goal();
 
-        if (arrived || spot.atFloor || spot.jumping) {
+        if (arrived && state.sprinted && !spot.jumping) {
+            state.sprinted = false;
+            state.pantUntil = now + PANT_MS;
+        }
+
+        if (!arrived) {
+            state.pantUntil = 0;
+        }
+
+        const panting = arrived && now < state.pantUntil;
+
+        breath.set(panting ? 1 + 0.035 * Math.sin(now / 90) : 1);
+
+        if (panting) {
+            setPose('nahan');
+        } else if (arrived || spot.atFloor || spot.jumping) {
             setPose(restingPose(layoutRef.current, state.current));
         } else {
             setPose(
@@ -166,7 +201,8 @@ export function StairsScene({ className }: { className?: string }) {
             );
         }
 
-        state.frame = arrived ? 0 : window.requestAnimationFrame(advance);
+        state.frame =
+            arrived && !panting ? 0 : window.requestAnimationFrame(advance);
     }
 
     function follow() {
@@ -271,6 +307,8 @@ export function StairsScene({ className }: { className?: string }) {
                             bottom,
                             height: (MASCOT_WIDTH * art.height) / art.width,
                             scaleX: turnable && !facingRight ? -1 : 1,
+                            scaleY: breath,
+                            originY: 1,
                         }}
                         className="absolute max-w-none"
                     />

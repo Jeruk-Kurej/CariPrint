@@ -26,9 +26,11 @@ export function FlyerPrice({
             ) : (
                 <>
                     <span className="text-xs font-medium text-foreground/70">
-                        Print {label && `${label} `}mulai dari
+                        {price.source === 'estimated' && 'Perkiraan '}
+                        {price.source === 'estimated' ? 'print' : 'Print'}{' '}
+                        {label && `${label} `}mulai dari
                     </span>
-                    <SourcedPrice source={price.source}>
+                    <SourcedPrice source={price.source} estimateMark={false}>
                         <span className="rounded-sm bg-highlight px-1.5 font-display text-lg font-extrabold tabular-nums sm:text-xl">
                             {formatRupiah(price.price)}
                         </span>

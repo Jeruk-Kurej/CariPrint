@@ -35,14 +35,17 @@ export function EstimateMark() {
 /**
  * Harga beserta asalnya: ≈ di depan angka untuk perkiraan, centang di belakangnya untuk yang terverifikasi.
  * `keepColumn` menyisakan tempat centang supaya angka di daftar tetap lurus.
+ * `estimateMark={false}` menghilangkan ≈ kalau status perkiraan sudah ditulis dengan kata-kata di dekatnya.
  */
 export function SourcedPrice({
     source,
     keepColumn = false,
+    estimateMark = true,
     children,
 }: {
     source: ShopPrice['source'];
     keepColumn?: boolean;
+    estimateMark?: boolean;
     children: ReactNode;
 }) {
     const verified = source === 'verified';
@@ -54,7 +57,7 @@ export function SourcedPrice({
                 keepColumn && !verified && 'pr-6.5',
             )}
         >
-            {!verified && <EstimateMark />}
+            {!verified && estimateMark && <EstimateMark />}
             {children}
             {verified && (
                 <span title="Harga terverifikasi" className="inline-flex">
@@ -67,7 +70,14 @@ export function SourcedPrice({
 }
 
 /** Arti tanda harga, ditulis sekali di atas daftar supaya tiap harga cukup memakai simbolnya. */
-export function PriceMarksLegend({ className }: { className?: string }) {
+export function PriceMarksLegend({
+    className,
+    estimateInWords = false,
+}: {
+    className?: string;
+    /** Kartu menulis "Perkiraan" dengan kata-kata, jadi legenda tidak perlu menjelaskan simbol ≈. */
+    estimateInWords?: boolean;
+}) {
     return (
         <p
             className={cn(
@@ -76,13 +86,21 @@ export function PriceMarksLegend({ className }: { className?: string }) {
             )}
         >
             <span className="inline-flex items-center gap-1">
-                <span
-                    aria-hidden
-                    className="font-display text-sm font-bold text-price-estimated"
-                >
-                    ≈
-                </span>
-                Perkiraan, belum dikonfirmasi ke tempatnya
+                {estimateInWords ? (
+                    <span className="font-medium text-foreground">
+                        Perkiraan
+                    </span>
+                ) : (
+                    <span
+                        aria-hidden
+                        className="font-display text-sm font-bold text-price-estimated"
+                    >
+                        ≈
+                    </span>
+                )}
+                {estimateInWords ? '= ' : ''}
+                {estimateInWords ? 'belum' : 'Perkiraan, belum'} dikonfirmasi ke
+                tempatnya
             </span>
             <span className="inline-flex items-center gap-1">
                 <VerifiedIcon className="size-4" />

@@ -4,7 +4,7 @@ import type { PriceMark } from '@/lib/compare';
 import { cn } from '@/lib/utils';
 
 /**
- * Harga dengan berat biasa supaya kolom tidak terasa seperti dinding angka. Yang termurah cukup diberi warna hijau
+ * Harga dengan berat biasa supaya kolom tidak terasa seperti dinding angka. Yang termurah cukup diberi sorot kuning
  * dan perkiraan cukup diberi ≈; artinya dijelaskan sekali di legenda tabel, tidak ditulis ulang di tiap sel.
  */
 export function PriceCell({
@@ -30,7 +30,7 @@ export function PriceCell({
                 className={cn(
                     'text-base tabular-nums',
                     cheapest
-                        ? 'font-bold text-status-open'
+                        ? '-ml-1.5 rounded-md bg-highlight px-1.5 font-display font-extrabold text-highlight-foreground'
                         : 'font-medium text-foreground',
                 )}
             >

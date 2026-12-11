@@ -62,7 +62,7 @@ export function ShopList({
                     {Math.min(start + PAGE_SIZE, shops.length)} dari{' '}
                     {shops.length} tempat
                 </p>
-                <PriceMarksLegend />
+                <PriceMarksLegend estimateInWords />
             </div>
             <div className="grid gap-6 pt-3 sm:grid-cols-2">
                 {shops.slice(start, start + PAGE_SIZE).map((shop) => (

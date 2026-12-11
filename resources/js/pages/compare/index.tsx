@@ -25,15 +25,18 @@ export default function CompareIndex({
     rows,
     withoutVerifiedPrices,
 }: Props) {
-    const tabs = compareTabs.filter((tab) =>
-        rows.some((row) => tabOf(row) === tab.id),
+    const tabs = compareTabs.filter(
+        (tab) => tab.id === 'all' || rows.some((row) => tabOf(row) === tab.id),
     );
     const [chosenTab, setTab] = useState<CompareTab | null>(null);
-    const activeTab = chosenTab ?? tabs[0]?.id;
+    const activeTab = chosenTab ?? tabs[1]?.id ?? tabs[0]?.id;
     const [onlyOpen, setOnlyOpen] = useState(false);
     const [query, setQuery] = useState('');
 
-    const visibleRows = rows.filter((row) => tabOf(row) === activeTab);
+    const visibleRows =
+        activeTab === 'all'
+            ? rows
+            : rows.filter((row) => tabOf(row) === activeTab);
     const visibleShopIndices = shops
         .map((shop, index) => ({ shop, index }))
         .filter(({ index }) =>

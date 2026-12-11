@@ -77,6 +77,7 @@ export function cheapestForVisible(
 }
 
 export type CompareTab =
+    | 'all'
     | 'print-a4'
     | 'print-f4'
     | 'print-a3'
@@ -84,6 +85,7 @@ export type CompareTab =
     | 'other';
 
 export const compareTabs: { id: CompareTab; label: string }[] = [
+    { id: 'all', label: 'Semua layanan' },
     { id: 'print-a4', label: 'Print A4' },
     { id: 'print-f4', label: 'Print F4' },
     { id: 'print-a3', label: 'Print A3' },
@@ -92,9 +94,9 @@ export const compareTabs: { id: CompareTab; label: string }[] = [
 ];
 
 /** Satu tab berisi sedikit kolom saja, jadi tabelnya muat tanpa banyak digeser. */
-export function tabOf(row: CompareRow): CompareTab {
+export function tabOf(row: CompareRow): Exclude<CompareTab, 'all'> {
     if (row.service === 'Print') {
-        return `print-${row.paperSize}` as CompareTab;
+        return `print-${row.paperSize}` as Exclude<CompareTab, 'all'>;
     }
 
     return row.service === 'Photocopy' ? 'photocopy' : 'other';
