@@ -83,7 +83,7 @@ export function EstimateList({ estimates }: { estimates: Estimate[] }) {
                 />
             ) : (
                 <>
-                    <PriceMarksLegend />
+                    <PriceMarksLegend estimateInWords />
                     <ul className="divide-y overflow-hidden paper-card">
                         {shown.slice(start, start + PAGE_SIZE).map((shop) => (
                             <EstimateRow key={shop.slug} shop={shop} />
