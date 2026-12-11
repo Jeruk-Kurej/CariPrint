@@ -68,6 +68,41 @@ function StairFlight({
     );
 }
 
+/** Tanda capek ala komik: tetes keringat di dahi dan awan napas yang keluar dari mulut. */
+function PantingMarks() {
+    return (
+        <>
+            <motion.svg
+                viewBox="0 0 10 14"
+                className="absolute top-[10%] left-[14%] w-2.5 fill-note-sky stroke-foreground"
+                strokeWidth={1.2}
+                animate={{ y: [0, 7], opacity: [1, 0] }}
+                transition={{ duration: 1, repeat: Infinity, ease: 'easeIn' }}
+            >
+                <path d="M5 1 C5 1 1 6.5 1 9 a4 4 0 0 0 8 0 C9 6.5 5 1 5 1Z" />
+            </motion.svg>
+            {[0, 0.45].map((delay) => (
+                <motion.span
+                    key={delay}
+                    className="absolute top-[24%] left-[70%] size-3.5 rounded-full border-2 border-foreground bg-card"
+                    animate={{
+                        x: [0, 16],
+                        y: [0, -12],
+                        scale: [0.4, 1.3],
+                        opacity: [0, 1, 0],
+                    }}
+                    transition={{
+                        duration: 0.9,
+                        repeat: Infinity,
+                        delay,
+                        ease: 'easeOut',
+                    }}
+                />
+            ))}
+        </>
+    );
+}
+
 function restingPose(layout: StairLayout, progress: number): MascotPose {
     const spot = stairSpot(layout, progress);
 
@@ -98,6 +133,7 @@ export function StairsScene({ className }: { className?: string }) {
     const bottom = useMotionValue(0);
     const [pose, setPose] = useState<MascotPose>('lambai');
     const [facingRight, setFacingRight] = useState(true);
+    const [panting, setPanting] = useState(false);
     const breath = useMotionValue(1);
     // Posisi maskot (`current`) mengikuti posisi scroll (`target`): makin jauh tertinggal makin cepat ia berlari.
     // Kalau pengunjung menggulir kencang sampai maskot harus berlari (`sprinted`), setelah sampai ia kehabisan napas
@@ -189,10 +225,11 @@ export function StairsScene({ className }: { className?: string }) {
 
         const panting = arrived && now < state.pantUntil;
 
-        breath.set(panting ? 1 + 0.035 * Math.sin(now / 90) : 1);
+        breath.set(panting ? 1 + 0.02 * Math.sin(now / 160) : 1);
+        setPanting(panting);
 
         if (panting) {
-            setPose('nahan');
+            setPose('santai');
         } else if (arrived || spot.atFloor || spot.jumping) {
             setPose(restingPose(layoutRef.current, state.current));
         } else {
@@ -312,6 +349,19 @@ export function StairsScene({ className }: { className?: string }) {
                         }}
                         className="absolute max-w-none"
                     />
+                    {panting && (
+                        <motion.div
+                            style={{
+                                left,
+                                bottom,
+                                width: MASCOT_WIDTH,
+                                height: (MASCOT_WIDTH * art.height) / art.width,
+                            }}
+                            className="absolute"
+                        >
+                            <PantingMarks />
+                        </motion.div>
+                    )}
                 </>
             )}
         </div>
